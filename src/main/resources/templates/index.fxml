@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #000000;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bmastersystemgym.system_gym_web_service.controller.IndexController">
+   <left>
+      <AnchorPane prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+         <children>
+            <ImageView fitHeight="394.0" fitWidth="260.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../static/images/logo.png" />
+               </image>
+            </ImageView>
+         </children></AnchorPane>
+   </left>
+   <right>
+      <AnchorPane prefHeight="600.0" prefWidth="522.0" BorderPane.alignment="CENTER">
+         <children>
+            <ImageView fitHeight="63.0" fitWidth="67.0" layoutX="139.0" layoutY="38.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../static/images/candado.png" />
+               </image>
+            </ImageView>
+            <Label layoutX="27.0" layoutY="269.0" prefHeight="27.0" prefWidth="81.0" text="Usuario:" textFill="WHITE">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Label>
+            <Label layoutX="27.0" layoutY="329.0" prefHeight="27.0" prefWidth="106.0" text="Contrasena:" textFill="WHITE">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Label>
+            <TextField fx:id="txtUsername" layoutX="163.0" layoutY="270.0" promptText="Usuario" AnchorPane.leftAnchor="163.0" AnchorPane.rightAnchor="27.399999999999977" />
+            <Button fx:id="btnLogin" layoutX="110.0" layoutY="446.0" mnemonicParsing="false" onAction="#userLogin" prefHeight="26.0" prefWidth="132.0" style="-fx-background-color: #fccd41;" text="Iniciar Sesion" textFill="WHITE" AnchorPane.leftAnchor="110.0" AnchorPane.rightAnchor="98.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor></Button>
+            <PasswordField fx:id="txtPassword" layoutX="163.0" layoutY="330.0" promptText="Contrasena" AnchorPane.leftAnchor="163.0" AnchorPane.rightAnchor="27.399999999999977" />
+            <Label fx:id="txtMessage" layoutX="95.0" layoutY="186.0" prefHeight="18.0" prefWidth="396.0" textFill="#dc2424" />
+         </children></AnchorPane>
+   </right>
+</BorderPane>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bmastersystemgym.system_gym_web_service.controller.DashboardController">
+   <children>
+      <ImageView fitHeight="89.0" fitWidth="200.0" layoutX="327.0" layoutY="14.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../static/images/logo_horizontal.jpg" />
+         </image>
+      </ImageView>
+      <Button fx:id="btnCharts" layoutX="46.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Graficos" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Button>
+      <Button fx:id="btnUsers" layoutX="226.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Usuarios" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnMemberships" layoutX="533.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Membresias" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnAttendances" layoutX="705.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Asistencias" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnEmployees" layoutX="46.0" layoutY="300.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Empleados" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnPayments" layoutX="226.0" layoutY="300.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Pagos" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnProducts" layoutX="533.0" layoutY="300.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Productos" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnSales" layoutX="705.0" layoutY="300.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Ventas" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnSettings" layoutX="46.0" layoutY="411.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Configuracion" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnLogout" layoutX="705.0" layoutY="411.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #911515;" text="Salir" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+   </children>
+</AnchorPane>
