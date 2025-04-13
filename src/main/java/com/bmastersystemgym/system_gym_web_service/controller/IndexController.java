@@ -1,12 +1,12 @@
 package com.bmastersystemgym.system_gym_web_service.controller;
 
-import com.bmastersystemgym.system_gym_web_service.presentation.GymSystemFX;
 import com.bmastersystemgym.system_gym_web_service.service.UserService;
+import com.bmastersystemgym.system_gym_web_service.utils.Routes;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
+
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
+
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -59,7 +59,7 @@ public class IndexController implements Initializable {
 
         if (username.equals("admin") && password.equals("admin")){
             txtMessage.setText("Bienvenido al administrador");
-            GymSystemFX.changeScene("/templates/dashboard.fxml");
+            Routes.navigateTo("-","/templates/dashboard.fxml");
             return;
         }
 

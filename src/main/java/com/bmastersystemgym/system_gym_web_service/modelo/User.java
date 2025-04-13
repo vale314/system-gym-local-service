@@ -2,14 +2,13 @@ package com.bmastersystemgym.system_gym_web_service.modelo;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
 
 @Entity
 @Table(name = "users")
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 @ToString
 public class User {
 
@@ -27,6 +26,15 @@ public class User {
     @Column(name = "phone", length = 20)
     private String phone;
 
+    @CreationTimestamp
     @Column(name = "registration_date", updatable = false)
     private Timestamp registrationDate;
+
+    public User() {}
+
+    public User(String name, String email, String phone) {
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+    }
 }

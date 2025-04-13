@@ -18,8 +18,8 @@ public class GymSystemFX extends Application {
 //        launch(args);
 //    }
 
-    private ConfigurableApplicationContext applicationContext;
-    public static Stage stg = null;
+    public static ConfigurableApplicationContext applicationContext;
+    private static Stage stg = null;
 
 //    Its a method of JavaFx its call first than start method
     @Override
@@ -52,5 +52,9 @@ public class GymSystemFX extends Application {
     public static void changeScene(String fxml) throws IOException {
         Parent pane = FXMLLoader.load(GymSystemFX.class.getResource(fxml));
         stg.getScene().setRoot(pane);
+    }
+
+    public static Stage getMainStage() {
+        return stg;
     }
 }
