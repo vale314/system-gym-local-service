@@ -2,6 +2,8 @@ package com.bmastersystemgym.system_gym_web_service.controller;
 
 import com.bmastersystemgym.system_gym_web_service.modelo.User;
 import com.bmastersystemgym.system_gym_web_service.service.UserService;
+import com.bmastersystemgym.system_gym_web_service.utils.Colors;
+import com.bmastersystemgym.system_gym_web_service.utils.MessagePopup;
 import com.bmastersystemgym.system_gym_web_service.utils.Routes;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -13,7 +15,6 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import org.slf4j.Logger;
@@ -31,18 +32,6 @@ public class UsersController implements Initializable {
 
     @FXML
     private Button btnViewAllUsers;
-
-    @FXML
-    private Label labelENumber;
-
-    @FXML
-    private Label labelEEmail;
-
-    @FXML
-    private Label labelEName;
-
-    @FXML
-    private Label labelWarning;
 
     @FXML
     private TextField tFNumber;
@@ -79,23 +68,35 @@ public class UsersController implements Initializable {
 
 
         if (name.isEmpty() || !name.matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$")) {
-            logger.error("❌ Error: El nombre es inválido. Solo letras y no debe estar vacío.");
+            MessagePopup.showMessage("Ah Ocurrido Un Error","El nombre es inválido. Solo letras y no debe estar vacío.", Colors.RED_BOUTON, Colors.RED_TEXT );
             return;
         }
 
         if (email.isEmpty() || !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
-            logger.error("❌ Error: El correo electrónico no es válido.");
+            MessagePopup.showMessage("Ah Ocurrido Un Error","El correo electrónico no es válido.", Colors.RED_BOUTON, Colors.RED_TEXT );
             return;
         }
 
         if (phone.isEmpty() || !phone.matches("^\\d{10}$")) {
-            logger.error("❌ Error: El número telefónico debe contener exactamente 10 dígitos.");
+            MessagePopup.showMessage("Ah Ocurrido Un Error","El número telefónico debe contener exactamente 10 dígitos.", Colors.RED_BOUTON, Colors.RED_TEXT );
             return;
         }
 
         User newUser = new User(name, email, phone);
+        User userSave = null;
 
-        userService.saveUser(newUser);
+        try {
+            userSave = userService.saveUser(newUser);
+        } catch (Exception e) {
+            MessagePopup.showMessage("Ah Ocurrido Un Error","No se pudo guardar el usuario", Colors.RED_BOUTON, Colors.RED_TEXT );
+        }finally {
+            if (userSave != null) {
+                tFID.setText(Integer.toString(userSave.getId()));
+                tFDate.setText(String.valueOf(userSave.getRegistrationDate()));
+                MessagePopup.showMessage("Guardado Con Exito","El usuario se guardo correctamente\n\n Seras redirigido a membresias para asiganarlo correctamente", Colors.GREEN_BOUTON, Colors.GREEN_TEXT );
+            }else
+                MessagePopup.showMessage("Ah Ocurrido Un Error","No se pudo guardar el usuario (Null)", Colors.RED_BOUTON, Colors.RED_TEXT );
+        }
 
     }
 

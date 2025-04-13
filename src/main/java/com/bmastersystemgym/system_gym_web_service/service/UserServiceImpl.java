@@ -28,6 +28,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Boolean existsById(Integer id) { return userRepository.findById(id).isPresent(); }
+
+    @Override
     public User saveUser(User user) {
         return userRepository.save(user);
     }

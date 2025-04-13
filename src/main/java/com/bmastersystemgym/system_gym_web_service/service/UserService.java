@@ -10,6 +10,8 @@ public interface UserService {
 
     Optional<User> getUserById(Integer id);
 
+    Boolean existsById(Integer id);
+
     User saveUser(User user);
 
     void deleteUser(Integer id);

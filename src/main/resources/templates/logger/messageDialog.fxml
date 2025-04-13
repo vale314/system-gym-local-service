@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane prefHeight="200.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bmastersystemgym.system_gym_web_service.controller.logger.MessageDialogController">
+
+    <center>
+        <VBox alignment="CENTER" spacing="15.0" BorderPane.alignment="CENTER">
+            <Label fx:id="lBMessage" style="-fx-text-fill: #333; -fx-font-size: 14px;" text="Ocurrió un error." wrapText="true">
+            <font>
+               <Font name="System Bold" size="14.0" />
+            </font></Label>
+            <Button fx:id="btnClose" onAction="#handleClose" style="-fx-background-color: #d32f2f; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 13px;" text="Cerrar">
+            <cursor>
+               <Cursor fx:constant="HAND" />
+            </cursor></Button>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER" spacing="10" BorderPane.alignment="CENTER" />
+    </bottom>
+
+</BorderPane>

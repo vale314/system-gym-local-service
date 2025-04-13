@@ -27,6 +27,8 @@ public class Routes {
     public static final String SETTINGS = "/templates/settings.fxml";
     public static final String INDEX = "/templates/index.fxml";
 
+    public static final String MESSAGE_DIALOG = "/templates/logger/messageDialog.fxml";
+
     private static final Logger logger = LoggerFactory.getLogger(Routes.class);
 
     private static ConfigurableApplicationContext context;
