@@ -15,4 +15,12 @@ public interface UserService {
     User saveUser(User user);
 
     void deleteUser(Integer id);
+
+    Optional<User> getUserByPhone(String number);
+
+    Optional<User> findTopByPhone(String number);
+
+    boolean isEmailInUse(String email, Integer excludeUserId);
+
+    boolean isEmailInUse(String email);
 }

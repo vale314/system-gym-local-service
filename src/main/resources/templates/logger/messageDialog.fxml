@@ -13,7 +13,12 @@
             <font>
                <Font name="System Bold" size="14.0" />
             </font></Label>
-            <Button fx:id="btnClose" onAction="#handleClose" style="-fx-background-color: #d32f2f; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 13px;" text="Cerrar">
+         <Button fx:id="btnAccept" mnemonicParsing="false" onAction="#handleAccept" style="-fx-background-color: #40a11a;" text="Aceptar" textFill="WHITE">
+            <cursor>
+               <Cursor fx:constant="HAND" />
+            </cursor></Button>
+            <Button fx:id="btnCancel" onAction="#handleCancel" style="-fx-background-color: #d32f2f; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 13px;" text="Cancelar">
+
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor></Button>

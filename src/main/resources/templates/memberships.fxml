@@ -1,14 +1,141 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
 <?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.bmastersystemgym.system_gym_web_service.controller.MembershipsController"
-            prefHeight="600.0" prefWidth="900.0">
-
+<AnchorPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bmastersystemgym.system_gym_web_service.controller.MembershipsController">
+    <children>
+        <TextField fx:id="tFID" disable="true" editable="false" layoutX="53.0" layoutY="178.0" prefWidth="87.0" />
+        <Label alignment="CENTER" layoutX="9.0" layoutY="177.0" prefHeight="26.0" prefWidth="44.0" text="ID" textAlignment="CENTER">
+            <font>
+                <Font name="System Bold" size="15.0" />
+            </font>
+        </Label>
+        <Label alignment="CENTER" layoutX="150.0" layoutY="178.0" prefHeight="26.0" prefWidth="156.0" text="Ultima Actualizacion" textAlignment="CENTER">
+            <font>
+                <Font name="System Bold" size="15.0" />
+            </font>
+        </Label>
+        <TextField fx:id="tFDate" disable="true" editable="false" layoutX="317.0" layoutY="178.0" prefHeight="26.0" prefWidth="138.0" />
+        <Label alignment="CENTER" layoutX="489.0" layoutY="137.0" prefHeight="26.0" prefWidth="194.0" text="Ingresa el ID" textAlignment="CENTER">
+            <font>
+                <Font size="11.0" />
+            </font>
+        </Label>
+        <TextField fx:id="tFSearch" layoutX="489.0" layoutY="178.0" prefHeight="26.0" prefWidth="193.0">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </TextField>
+        <Button layoutX="712.0" layoutY="178.0" mnemonicParsing="false" onAction="#handleSearch" prefHeight="26.0" prefWidth="158.0" style="-fx-background-color: #000000;" text="BUSCAR" textFill="WHITE">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Button>
+        <Label alignment="CENTER" layoutX="23.0" layoutY="313.0" prefHeight="26.0" prefWidth="186.0" text="Nombre Membresia:" textAlignment="CENTER">
+            <font>
+                <Font name="System Bold" size="15.0" />
+            </font>
+        </Label>
+        <TextField fx:id="tFName" alignment="CENTER" layoutX="232.0" layoutY="313.0" prefHeight="26.0" prefWidth="446.0">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </TextField>
+        <Label alignment="CENTER" layoutX="81.0" layoutY="372.0" prefHeight="26.0" prefWidth="112.0" text="Duracion Dias:" textAlignment="CENTER">
+            <font>
+                <Font name="System Bold" size="15.0" />
+            </font>
+        </Label>
+        <Label alignment="CENTER" layoutX="127.0" layoutY="434.0" prefHeight="26.0" prefWidth="65.0" text="Precio:" textAlignment="CENTER">
+            <font>
+                <Font name="System Bold" size="15.0" />
+            </font>
+        </Label>
+        <TextField fx:id="tFPrice" accessibleHelp="El valor entre 1 y 100000" accessibleText="Ingresa solo numeros" alignment="CENTER" layoutX="232.0" layoutY="434.0" prefHeight="26.0" prefWidth="446.0">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </TextField>
+        <Button layoutX="712.0" layoutY="313.0" mnemonicParsing="false" onAction="#handleNew" prefHeight="26.0" prefWidth="167.0" style="-fx-background-color: #58d51b;" text="NUEVA MEMBRESIA" textFill="WHITE">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Button>
+        <Button layoutX="712.0" layoutY="434.0" mnemonicParsing="false" onAction="#handleDelete" prefHeight="26.0" prefWidth="167.0" style="-fx-background-color: #f90e08;" text="ELIMINAR MEMBRESIA" textFill="WHITE">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnViewAllMemberships" layoutX="45.0" layoutY="515.0" mnemonicParsing="false" onAction="#handleRoutes" prefHeight="26.0" prefWidth="214.0" style="-fx-background-color: #000000;" text="VER TODOS LAS MEMBRESIAS" textFill="WHITE">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Button>
+        <ImageView fx:id="imgLogo" fitHeight="70.0" fitWidth="189.0" layoutX="372.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@../static/images/logo_horizontal.jpg" />
+            </image>
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </ImageView>
+        <ImageView fx:id="imgBack" fitHeight="56.0" fitWidth="65.0" layoutX="23.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@../static/images/flecha-izquierda.png" />
+            </image>
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </ImageView>
+        <ImageView fx:id="imgMain" fitHeight="56.0" fitWidth="56.0" layoutX="814.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@../static/images/pagina-de-inicio.png" />
+            </image>
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </ImageView>
+        <Button layoutX="712.0" layoutY="372.0" mnemonicParsing="false" onAction="#handleUpdate" prefHeight="26.0" prefWidth="167.0" style="-fx-background-color: #dbe833;" text="ACTUALIZAR MEMBRESIA" textFill="WHITE">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Button>
+        <Button layoutX="712.0" layoutY="515.0" mnemonicParsing="false" onAction="#handleReset" prefHeight="26.0" prefWidth="158.0" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="LIMPIAR FORMULARIO">
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Button>
+      <ChoiceBox fx:id="cBDays" layoutX="231.0" layoutY="372.0" prefHeight="26.0" prefWidth="446.0">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ChoiceBox>
+      <Label alignment="CENTER" layoutX="306.0" layoutY="239.0" prefHeight="45.0" prefWidth="297.0" text="MEMBRESIAS" textAlignment="CENTER">
+         <font>
+            <Font name="System Bold" size="26.0" />
+         </font>
+      </Label>
+    </children>
 </AnchorPane>

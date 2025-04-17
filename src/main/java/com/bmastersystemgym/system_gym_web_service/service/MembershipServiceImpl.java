@@ -24,7 +24,10 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Override
     public Optional<Membership> getMembershipById(Integer id) {
-        return membershipRepository.findById(id);
+        Optional<Membership> membership = membershipRepository.findById(id);
+        if(membership.isPresent() && membership.get().getActive())
+            return membership;
+        return Optional.empty();
     }
 
     @Override

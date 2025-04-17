@@ -1,5 +1,6 @@
 package com.bmastersystemgym.system_gym_web_service.utils;
 
+import com.bmastersystemgym.system_gym_web_service.controller.HasId;
 import com.bmastersystemgym.system_gym_web_service.presentation.GymSystemFX;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -26,6 +27,7 @@ public class Routes {
     public static final String SALES = "/templates/sales.fxml";
     public static final String SETTINGS = "/templates/settings.fxml";
     public static final String INDEX = "/templates/index.fxml";
+    public static final String VIEW_ALL_MEMBERSHIPS = "/templates/viewAllMemberships.fxml";
 
     public static final String MESSAGE_DIALOG = "/templates/logger/messageDialog.fxml";
 
@@ -45,18 +47,22 @@ public class Routes {
     }
 
     public static void navigateTo(String routeId, String fallback) throws IOException {
-        // Puedes implementar una lógica de fallback si lo deseas
         changeScene(fallback);
     }
 
-    // Método que resuelve qué ruta cargar según el ID del botón
+    public static void navigateTo(String routeId, String fallback, Integer id) throws IOException {
+        changeScene(fallback, id);
+    }
+
+    // Método que resuelve que ruta cargar según el ID del botón
     private static String resolveRoute(String routeId) {
         return switch (routeId) {
             case "btnViewAllUsers" -> VIEW_ALL_USERS;
+            case "btnViewAllMemberships" -> VIEW_ALL_MEMBERSHIPS;
             case "imgMain", "imgLogo" -> DASHBOARD;
             case "btnCharts" -> CHARTS;
             case "btnUsers" -> USERS;
-            case "btnMemberships" -> MEMBERSHIPS;
+            case "btnMemberships", "memberships" -> MEMBERSHIPS;
             case "btnAttendances" -> ATTENDANCES;
             case "btnEmployees" -> EMPLOYEES;
             case "btnPayments" -> PAYMENTS;
@@ -72,16 +78,32 @@ public class Routes {
     public static void changeScene(String fxmlPath) throws IOException {
         FXMLLoader loader = new FXMLLoader(Routes.class.getResource(fxmlPath));
 
-        // 👇 Aquí usamos el ApplicationContext
         loader.setControllerFactory(GymSystemFX.applicationContext::getBean);
 
         Parent root = loader.load();
 
-        Stage stage = GymSystemFX.getMainStage(); // Asegúrate de que este método exista
+        Stage stage = GymSystemFX.getMainStage();
         stage.setScene(new Scene(root));
         stage.show();
 
     }
+
+    public static void changeScene(String fxmlPath, Integer id) throws IOException {
+        FXMLLoader loader = new FXMLLoader(Routes.class.getResource(fxmlPath));
+        loader.setControllerFactory(GymSystemFX.applicationContext::getBean);
+
+        Parent root = loader.load();
+
+        Object controller = loader.getController();
+        if (controller instanceof HasId) {
+            ((HasId) controller).setId(id);
+        }
+
+        Stage stage = GymSystemFX.getMainStage();
+        stage.setScene(new Scene(root));
+        stage.show();
+    }
+
 
     // Método para abrir una nueva ventana (nuevo Stage)
     public static void openNewWindow(String fxmlPath, String title) throws IOException {
@@ -94,4 +116,6 @@ public class Routes {
         stage.setScene(new Scene(root));
         stage.show();
     }
+
+
 }

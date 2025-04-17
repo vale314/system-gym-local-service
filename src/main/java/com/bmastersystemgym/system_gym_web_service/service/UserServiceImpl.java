@@ -28,7 +28,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Boolean existsById(Integer id) { return userRepository.findById(id).isPresent(); }
+    public Boolean existsById(Integer id) {
+        return userRepository.findById(id).isPresent(); }
 
     @Override
     public User saveUser(User user) {
@@ -39,4 +40,27 @@ public class UserServiceImpl implements UserService {
     public void deleteUser(Integer id) {
         userRepository.deleteById(id);
     }
+
+    @Override
+    public Optional<User> getUserByPhone(String number) {
+        return userRepository.findByPhone(number);
+    }
+
+    @Override
+    public Optional<User> findTopByPhone(String number) {
+        return userRepository.findTopByPhone(number);
+    }
+
+    @Override
+    public boolean isEmailInUse(String email, Integer excludeUserId) {
+        Optional<User> existing = userRepository.findByEmail(email);
+        return existing.isPresent() && !existing.get().getId().equals(excludeUserId);
+    }
+
+    @Override
+    public boolean isEmailInUse(String email) {
+        Optional<User> existing = userRepository.findByEmail(email);
+        return existing.isPresent();
+    }
+
 }
