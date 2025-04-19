@@ -5,8 +5,10 @@ import com.bmastersystemgym.system_gym_web_service.repository.MembershipReposito
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MembershipServiceImpl implements MembershipService {
@@ -19,7 +21,12 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Override
     public List<Membership> getAllMemberships() {
-        return membershipRepository.findAll();
+        if(!membershipRepository.findAll().isEmpty()) {
+            return membershipRepository.findAll().
+                    stream().
+                    filter((Membership::getActive)).collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     @Override

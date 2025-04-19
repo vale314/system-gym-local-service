@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 @Component
-public class MembershipsController implements Initializable {
+public class MembershipsController implements Initializable, HasId {
 
     private static final Logger logger = LoggerFactory.getLogger(UsersController.class);
 
@@ -129,8 +129,8 @@ public class MembershipsController implements Initializable {
             );
         } finally {
             if (savedMembership != null) {
-                tFID.setText(String.valueOf(membership.getId()));
-                tFDate.setText(String.valueOf(membership.getLastUpdateDate()));
+                tFID.setText(String.valueOf(savedMembership.getId()));
+                tFDate.setText(String.valueOf(savedMembership.getLastUpdateDate()));
                 MessagePopup.showMessage(
                         "Guardado con éxito",
                         "La membresia se guardó correctamente",
@@ -151,7 +151,7 @@ public class MembershipsController implements Initializable {
         return false;
     }
 
-    public void handleSearch(ActionEvent actionEvent) {
+    public void handleSearch() {
 
         String input = tFSearch.getText();
 
@@ -316,6 +316,12 @@ public class MembershipsController implements Initializable {
         String id = source.getId();
 
         Routes.navigateTo(id);
+    }
+
+    @Override
+    public void setId(Integer membershipId) {
+        tFSearch.setText(membershipId.toString());
+        handleSearch();
     }
 
 }
