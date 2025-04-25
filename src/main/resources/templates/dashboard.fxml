@@ -28,7 +28,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="btnMemberships" layoutX="533.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Membresias" textFill="WHITE">
+      <Button fx:id="btnMemberships" layoutX="705.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Membresias" textFill="WHITE">
          <font>
             <Font name="Tahoma Bold" size="17.0" />
          </font>
@@ -36,7 +36,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="btnAttendances" layoutX="705.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Asistencias" textFill="WHITE">
+      <Button fx:id="btnAttendances" layoutX="226.0" layoutY="300.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Asistencias" textFill="WHITE">
          <font>
             <Font name="Tahoma Bold" size="17.0" />
          </font>
@@ -52,7 +52,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="btnPayments" layoutX="226.0" layoutY="300.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Pagos" textFill="WHITE">
+      <Button fx:id="btnPayments" layoutX="226.0" layoutY="411.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Pagos" textFill="WHITE">
          <font>
             <Font name="Tahoma Bold" size="17.0" />
          </font>
@@ -85,6 +85,14 @@
          </cursor>
       </Button>
       <Button fx:id="btnLogout" layoutX="705.0" layoutY="411.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #911515;" text="Salir" textFill="WHITE">
+         <font>
+            <Font name="Tahoma Bold" size="17.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="btnSuscripcion" layoutX="533.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Suscripcion" textFill="WHITE">
          <font>
             <Font name="Tahoma Bold" size="17.0" />
          </font>

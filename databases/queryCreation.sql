@@ -2,7 +2,7 @@ CREATE DATABASE gym_local;
 USE gym_local;
 
 -- Table: Users (Gym Clients)
-CREATE TABLE users (
+CREATE TABLE user (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100),
@@ -11,7 +11,7 @@ CREATE TABLE users (
 );
 
 -- Table: Memberships
-CREATE TABLE memberships (
+CREATE TABLE membership (
     membership_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     last_update_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -24,7 +24,7 @@ CREATE TABLE memberships (
 CREATE TABLE benefit (
     benefit_id INT AUTO_INCREMENT PRIMARY KEY,
     membership_id INT UNIQUE, -- Uno a uno con Membership
-    discount_percentage DECIMAL(5,2), -- Ej: 10.50%
+	access_to_discounted_products BOOLEAN DEFAULT FALSE, -- <--- NUEVO
     free_classes INT DEFAULT 0,       -- Número de clases gratuitas
     access_to_premium_area BOOLEAN DEFAULT FALSE,
     notes VARCHAR(255),               -- Descripción opcional del beneficio
@@ -36,7 +36,7 @@ CREATE TABLE benefit (
 
 
 -- Table: User Membershipsusers (Tracks which membership a user has)
-CREATE TABLE user_memberships (
+CREATE TABLE user_membership (
     user_membership_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     membership_id INT NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE attendance (
 );
 
 -- Table: Employees
-CREATE TABLE employees (
+CREATE TABLE employee (
     employee_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE employees (
 );
 
 -- Table: Payments (Tracks user payments)
-CREATE TABLE payments (
+CREATE TABLE payment (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
@@ -77,16 +77,18 @@ CREATE TABLE payments (
 );
 
 -- Table: Products (For gym sales, such as supplements or accessories)
-CREATE TABLE products (
+CREATE TABLE product (
     product_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
     price DECIMAL(10,2) NOT NULL,
-    stock INT NOT NULL
+    stock INT NOT NULL,
+    preferential_price DECIMAL(10,2), -- Solo visible si tiene beneficio
+    has_discount BOOLEAN DEFAULT FALSE
 );
 
 -- Table: Sales (Tracks product sales)
-CREATE TABLE sales (
+CREATE TABLE sale (
     sale_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     product_id INT NOT NULL,
@@ -98,7 +100,7 @@ CREATE TABLE sales (
 );
 
 -- Table: Personal Trainers
-CREATE TABLE personal_trainers (
+CREATE TABLE personal_trainer (
     trainer_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
@@ -110,7 +112,7 @@ CREATE TABLE personal_trainers (
 );
 
 -- Table: User Personal Trainers (Tracks users who pay for a personal trainer)
-CREATE TABLE user_personal_trainers (
+CREATE TABLE user_personal_trainer (
     user_trainer_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     trainer_id INT NOT NULL,
@@ -121,7 +123,7 @@ CREATE TABLE user_personal_trainers (
 );
 
 -- Table: Classes (Different classes offered by the gym)
-CREATE TABLE classes (
+CREATE TABLE class (
     class_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     trainer_id INT NOT NULL,
@@ -132,7 +134,7 @@ CREATE TABLE classes (
 );
 
 -- Table: User Classes (Tracks user enrollments in classes)
-CREATE TABLE user_classes (
+CREATE TABLE user_class (
     user_class_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     class_id INT NOT NULL,

@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 @Entity
-@Table(name = "payments")
+@Table(name = "payment")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

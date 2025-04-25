@@ -1,14 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
 <?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.bmastersystemgym.system_gym_web_service.controller.PaymentsControllers"
-            prefHeight="600.0" prefWidth="900.0">
+<AnchorPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bmastersystemgym.system_gym_web_service.controller.PaymentsControllers">
+
+    <ImageView fx:id="imgLogo" fitHeight="70.0" fitWidth="189.0" layoutX="372.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+        <image>
+            <Image url="@../static/images/logo_horizontal.jpg" />
+        </image>
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+    </ImageView>
+    <ImageView fx:id="imgBack" fitHeight="56.0" fitWidth="65.0" layoutX="23.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+        <image>
+            <Image url="@../static/images/flecha-izquierda.png" />
+        </image>
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+    </ImageView>
+    <ImageView fx:id="imgMain" fitHeight="56.0" fitWidth="56.0" layoutX="814.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+        <image>
+            <Image url="@../static/images/pagina-de-inicio.png" />
+        </image>
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+    </ImageView>
+
+    <TextField fx:id="tFID" disable="true" editable="false" layoutX="73.0" layoutY="178.0" prefWidth="87.0" />
+    <Label alignment="CENTER" layoutX="25.0" layoutY="177.0" prefHeight="26.0" prefWidth="44.0" text="ID" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <Label alignment="CENTER" layoutX="150.0" layoutY="178.0" prefHeight="26.0" prefWidth="156.0" text="Fecha De Pago" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate" disable="true" editable="false" layoutX="317.0" layoutY="178.0" prefHeight="26.0" prefWidth="138.0" />
+    <Button layoutX="550.0" layoutY="178.0" mnemonicParsing="false" onAction="#handleSearch" prefHeight="26.0" prefWidth="319.0" style="-fx-background-color: #000000;" text="VER TODOS LOS PAGOS" textFill="WHITE">
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+        <font>
+            <Font name="System Bold" size="12.0" />
+        </font>
+    </Button>
+    <Button layoutX="712.0" layoutY="473.0" mnemonicParsing="false" onAction="#handleNew" prefHeight="26.0" prefWidth="158.0" style="-fx-background-color: #58d51b;" text="PAGAR SUSCRIPCION" textFill="WHITE">
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+        <font>
+            <Font name="System Bold" size="12.0" />
+        </font>
+    </Button>
+    <Button layoutX="712.0" layoutY="515.0" mnemonicParsing="false" onAction="#handleReset" prefHeight="26.0" prefWidth="158.0" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="LIMPIAR FORMULARIO">
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+        <font>
+            <Font name="System Bold" size="12.0" />
+        </font>
+    </Button>
+    <Button fx:id="btnViewAllUsers" layoutX="440.0" layoutY="264.0" mnemonicParsing="false" onAction="#handleRoutes" prefHeight="26.0" prefWidth="290.0" style="-fx-background-color: #000000;" text="BUSCAR SELECIONAR USUARIO" textFill="WHITE">
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+        <font>
+            <Font name="System Bold" size="12.0" />
+        </font>
+    </Button>
+    <Label alignment="CENTER" layoutX="30.0" layoutY="264.0" prefHeight="26.0" prefWidth="150.0" text="Nombre Usuario:">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate1" disable="true" editable="false" layoutX="203.0" layoutY="264.0" prefHeight="26.0" prefWidth="228.0" />
+    <Label alignment="CENTER" layoutX="26.0" layoutY="367.0" prefHeight="26.0" prefWidth="115.0" text="Ultimo Pago:" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate2" disable="true" editable="false" layoutX="134.0" layoutY="367.0" prefHeight="26.0" prefWidth="138.0" />
+    <Label alignment="CENTER" layoutX="300.0" layoutY="367.0" prefHeight="26.0" prefWidth="97.0" text="Ultimo Pago:" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate21" disable="true" editable="false" layoutX="419.0" layoutY="367.0" prefHeight="26.0" prefWidth="107.0" />
+    <Label alignment="CENTER" layoutX="26.0" layoutY="407.0" prefHeight="26.0" prefWidth="115.0" text="Se Vence:" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate22" disable="true" editable="false" layoutX="141.0" layoutY="407.0" prefHeight="26.0" prefWidth="138.0" />
+    <Label alignment="CENTER" layoutX="291.0" layoutY="407.0" prefHeight="26.0" prefWidth="115.0" text="Dias restantes:" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate212" disable="true" editable="false" layoutX="419.0" layoutY="407.0" prefHeight="26.0" prefWidth="107.0" />
+    <Label alignment="CENTER" layoutX="14.0" layoutY="473.0" prefHeight="26.0" prefWidth="138.0" text="Tipo De Pago:" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <Label alignment="CENTER" layoutX="30.0" layoutY="299.0" prefHeight="26.0" prefWidth="149.0" text="Nombre Membresia:" textAlignment="CENTER">
+        <font>
+            <Font name="System Bold" size="15.0" />
+        </font>
+    </Label>
+    <TextField fx:id="tFDate111" disable="true" editable="false" layoutX="202.0" layoutY="299.0" prefHeight="26.0" prefWidth="228.0" />
+   <ChoiceBox layoutX="150.0" layoutY="473.0" prefHeight="26.0" prefWidth="228.0" />
+   <Label alignment="CENTER" layoutX="454.0" layoutY="299.0" prefHeight="26.0" prefWidth="66.0" text="Dias:" textAlignment="CENTER">
+      <font>
+         <Font name="System Bold" size="15.0" />
+      </font>
+   </Label>
+   <TextField fx:id="tFDate2111" disable="true" editable="false" layoutX="520.0" layoutY="299.0" prefHeight="26.0" prefWidth="107.0" />
 
 </AnchorPane>

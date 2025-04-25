@@ -52,4 +52,31 @@ public class Validations {
 
     }
 
+    public static boolean isValidBoolean(Boolean aux){
+        return aux != null;
+    }
+
+    public static boolean isValidClasses(String classes){
+        if (classes == null || classes.isEmpty()) {
+            return false;
+        }
+
+        // Verifica que sea un número válido con o sin decimales
+        if (!classes.matches("^\\d")) {
+            return false;
+        }
+
+        try {
+            int value = Integer.parseInt(classes);
+            return value >= 1 && value <= 1000;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    public static boolean isValidNote(String note) {
+        return note == null || note.length() <= 250;
+    }
+
+
 }

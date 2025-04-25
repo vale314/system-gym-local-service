@@ -1,8 +1,11 @@
 package com.bmastersystemgym.system_gym_web_service.controller;
 
+import com.bmastersystemgym.system_gym_web_service.modelo.Benefit;
 import com.bmastersystemgym.system_gym_web_service.modelo.Membership;
 import com.bmastersystemgym.system_gym_web_service.modelo.User;
+import com.bmastersystemgym.system_gym_web_service.service.BenefitService;
 import com.bmastersystemgym.system_gym_web_service.service.MembershipService;
+import com.bmastersystemgym.system_gym_web_service.service.UserService;
 import com.bmastersystemgym.system_gym_web_service.utils.Colors;
 import com.bmastersystemgym.system_gym_web_service.utils.MessagePopup;
 import com.bmastersystemgym.system_gym_web_service.utils.Routes;
@@ -47,19 +50,41 @@ public class MembershipsController implements Initializable, HasId {
     @FXML
     private TextField tFPrice;
 
+    @FXML
+    private ChoiceBox<Boolean> cBDiscounts;
+
+    @FXML
+    private TextField tFClasses;
+
+    @FXML
+    private ChoiceBox<Boolean> cBZoneVip;
+
+    @FXML
+    private TextField tFNotes;
+
     @Autowired
     private MembershipService membershipService;
+
+    @Autowired
+    private BenefitService benefitService;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         cBDays.getItems().addAll("1", "30", "90", "180", "60");
         cBDays.setValue("30");
+
+        cBDiscounts.getItems().add(false);
+        cBZoneVip.getItems().add(false);
     }
 
     private boolean isValidMembership() {
         String name = tFName.getText().trim();
         String days = cBDays.getValue().trim();
         String price = tFPrice.getText().trim();
+        Boolean discounts = cBDiscounts.getValue();
+        String classes = tFClasses.getText().trim();
+        Boolean zoneVip = cBZoneVip.getValue();
+        String notes = tFNotes.getText().trim();
 
         if (!Validations.isValidName(name)) {
             MessagePopup.showMessage("El Dato No Es Correcto","El nombre es inválido. Solo letras y no debe estar vacío.", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false );
@@ -76,6 +101,28 @@ public class MembershipsController implements Initializable, HasId {
             return false;
         }
 
+        if(!Validations.isValidBoolean(discounts)){
+            MessagePopup.showMessage("El Dato No Es Correcto","El aplica a descuentos no es correcto debe de ser Si o No", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false );
+            return false;
+        }
+
+        if(!Validations.isValidClasses(classes)){
+            MessagePopup.showMessage("El Numero De Clases No Es Correcto","El Numero de clases debe ser entero entre 1 y 1000", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false );
+            return false;
+        }
+
+        if(!Validations.isValidBoolean(zoneVip)){
+            MessagePopup.showMessage("El Dato No Es Correcto","El Vip zona no es correcto debe de ser Si o No", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false );
+            return false;
+        }
+
+        if(!Validations.isValidNote(notes)){
+            MessagePopup.showMessage("El Dato No Es Correcto","La nota no es correcta debe de ser maximo 250 caracteres", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false );
+            return false;
+        }
+
+
+
         return true;
     }
 
@@ -86,6 +133,10 @@ public class MembershipsController implements Initializable, HasId {
         cBDays.setValue("30");
         tFPrice.clear();
         tFSearch.clear();
+        cBDiscounts.setValue(false);
+        tFClasses.clear();
+        cBZoneVip.setValue(false);
+        tFNotes.clear();
     }
 
     private void setValues(Membership membership) {
@@ -96,50 +147,47 @@ public class MembershipsController implements Initializable, HasId {
         tFPrice.setText(String.valueOf(membership.getPrice()));
     }
 
-    private void saveOrUpdateMembership(Membership membership, boolean isNew) {
+    private void saveOrUpdateMembership(Membership membership, Benefit benefit, boolean isNew) {
         boolean confirm = MessagePopup.showConfirm(
                 "Confirmar",
-                isNew ? "¿Estás seguro de ingresar la membresia?" : "¿Estás seguro de actualizar la membresia?",
+                isNew ? "¿Estás seguro de ingresar la membresía?" : "¿Estás seguro de actualizar la membresía?",
                 "Aceptar",
                 Colors.GREEN_BOUTON,
                 Colors.GREEN_TEXT,
                 true
         );
 
-        logger.error(String.valueOf(!confirm));
         if (!confirm) {
-            logger.error("Cancelado");
+            logger.info("Operación cancelada por el usuario.");
             resetValues();
             return;
         }
 
-        Membership savedMembership = null;
-
         try {
-            savedMembership = membershipService.saveMembership(membership);
+            Membership savedMembership = membershipService.saveMembershipWithBenefit(membership, benefit);
+
+            tFID.setText(String.valueOf(savedMembership.getId()));
+            tFDate.setText(String.valueOf(savedMembership.getLastUpdateDate()));
+
+            MessagePopup.showMessage(
+                    "Guardado con éxito",
+                    "La membresía se guardó correctamente",
+                    "Cerrar",
+                    Colors.GREEN_BOUTON,
+                    Colors.GREEN_TEXT,
+                    false
+            );
+
         } catch (Exception e) {
-            logger.error(e.getMessage());
+            logger.error("Error al guardar la membresía con beneficio: " + e.getMessage());
             MessagePopup.showMessage(
                     "Ha ocurrido un error",
-                    "No se pudo guardar la membresia",
+                    "No se pudo guardar la membresía",
                     "Cerrar",
                     Colors.RED_BOUTON,
                     Colors.RED_TEXT,
                     false
             );
-        } finally {
-            if (savedMembership != null) {
-                tFID.setText(String.valueOf(savedMembership.getId()));
-                tFDate.setText(String.valueOf(savedMembership.getLastUpdateDate()));
-                MessagePopup.showMessage(
-                        "Guardado con éxito",
-                        "La membresia se guardó correctamente",
-                        "Cerrar",
-                        Colors.GREEN_BOUTON,
-                        Colors.GREEN_TEXT,
-                        false
-                );
-            }
         }
     }
 
@@ -185,15 +233,20 @@ public class MembershipsController implements Initializable, HasId {
 
         double price = Double.parseDouble(tFPrice.getText().trim());
         Integer days = Integer.parseInt(cBDays.getValue().trim());
+        Boolean discounts = cBDiscounts.getValue().booleanValue();
+        Integer classes = Integer.valueOf(tFClasses.getText().trim());
+        Boolean vipZone = cBZoneVip.getValue().booleanValue();
+        String notes = tFNotes.getText().trim();
 
         Membership newMembership = new Membership(
                 tFName.getText().trim(),
                 price,
                 days
-
         );
 
-        saveOrUpdateMembership(newMembership, true);
+        Benefit benefit = new Benefit(newMembership, discounts, classes, vipZone,notes);
+
+        saveOrUpdateMembership(newMembership, benefit, true);
         Routes.navigateTo("memberships");
 
     }
@@ -285,13 +338,25 @@ public class MembershipsController implements Initializable, HasId {
 
         if (existingMembership.isEmpty()) return;
 
+
         Membership membershipToUpdate = existingMembership.get();
+
+        Optional<Benefit> existingBenefit = benefitService.findByMembershipId(membershipToUpdate);
+
+        if (existingBenefit.isEmpty()) return;
+
+        Benefit benefitToUpdate = existingBenefit.get();
 
         membershipToUpdate.setName(tFName.getText().trim());
         membershipToUpdate.setDurationDays(Integer.valueOf(cBDays.getValue().trim()));
         membershipToUpdate.setPrice(Double.parseDouble(tFPrice.getText().trim()));
 
-        saveOrUpdateMembership(membershipToUpdate, false);
+        benefitToUpdate.setFreeClasses(Integer.valueOf(tFClasses.getText().trim()));
+        benefitToUpdate.setAccessToDiscountedProducts(cBDiscounts.getValue());
+        benefitToUpdate.setAccessToPremiumArea(cBZoneVip.getValue());
+        benefitToUpdate.setNotes(tFNotes.getText().trim());
+
+        saveOrUpdateMembership(membershipToUpdate, benefitToUpdate, false);
     }
 
     public void handleReset(ActionEvent actionEvent) {

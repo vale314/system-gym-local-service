@@ -1,5 +1,6 @@
 package com.bmastersystemgym.system_gym_web_service.service;
 
+import com.bmastersystemgym.system_gym_web_service.modelo.Benefit;
 import com.bmastersystemgym.system_gym_web_service.modelo.Membership;
 
 import java.util.List;
@@ -13,4 +14,7 @@ public interface MembershipService {
     Membership saveMembership(Membership membership);
 
     void deleteMembership(Integer id);
+
+    Membership saveMembershipWithBenefit(Membership membership, Benefit benefit);
+
 }

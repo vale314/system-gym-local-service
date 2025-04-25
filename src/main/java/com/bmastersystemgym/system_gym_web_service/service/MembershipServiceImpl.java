@@ -1,9 +1,12 @@
 package com.bmastersystemgym.system_gym_web_service.service;
 
+import com.bmastersystemgym.system_gym_web_service.modelo.Benefit;
 import com.bmastersystemgym.system_gym_web_service.modelo.Membership;
+import com.bmastersystemgym.system_gym_web_service.repository.BenefitRepository;
 import com.bmastersystemgym.system_gym_web_service.repository.MembershipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -15,8 +18,12 @@ public class MembershipServiceImpl implements MembershipService {
     @Autowired
     private final MembershipRepository membershipRepository;
 
-    public MembershipServiceImpl(MembershipRepository membershipRepository) {
+    @Autowired
+    private final BenefitRepository benefitRepository;
+
+    public MembershipServiceImpl(MembershipRepository membershipRepository, BenefitRepository benefitRepository) {
         this.membershipRepository = membershipRepository;
+        this.benefitRepository = benefitRepository;
     }
 
     @Override
@@ -46,4 +53,27 @@ public class MembershipServiceImpl implements MembershipService {
     public void deleteMembership(Integer id) {
         membershipRepository.deleteById(id);
     }
+
+    @Transactional
+    public Membership saveMembershipWithBenefit(Membership membership, Benefit benefit) {
+        Membership savedMembership = membershipRepository.save(membership);
+
+
+        membershipRepository.flush();
+
+        System.out.println(savedMembership);
+
+        if (savedMembership.getId() == null) {
+            throw new IllegalStateException("No se guardó correctamente la membresía");
+        }
+
+
+        benefit.setMembership(savedMembership);
+        System.out.println(benefit);
+
+        benefitRepository.save(benefit);
+
+        return savedMembership;
+    }
+
 }
