@@ -1,9 +1,13 @@
 package com.bmastersystemgym.system_gym_web_service.controller;
 
+import com.bmastersystemgym.system_gym_web_service.modelo.Benefit;
 import com.bmastersystemgym.system_gym_web_service.modelo.Membership;
 import com.bmastersystemgym.system_gym_web_service.modelo.User;
+import com.bmastersystemgym.system_gym_web_service.modelo.utils.MembershipWithBenefit;
 import com.bmastersystemgym.system_gym_web_service.service.MembershipService;
+import com.bmastersystemgym.system_gym_web_service.utils.BooleanOption;
 import com.bmastersystemgym.system_gym_web_service.utils.Routes;
+import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -31,36 +35,71 @@ public class ViewAllMembershipsController implements Initializable {
     private TextField searchField;
 
     @FXML
-    private TableView<Membership> membershipTable;
+    private TableView<MembershipWithBenefit> membershipTable;
 
     @FXML
-    private TableColumn<Membership, Integer> colId;
+    private TableColumn<MembershipWithBenefit, Integer> colId;
 
     @FXML
-    private TableColumn<Membership, String> colName;
+    private TableColumn<MembershipWithBenefit, String> colName;
 
     @FXML
-    private TableColumn<Membership, Double> colPrice;
+    private TableColumn<MembershipWithBenefit, Double> colPrice;
 
     @FXML
-    private TableColumn<Membership, Integer> colDurationDays;
+    private TableColumn<MembershipWithBenefit, Integer> colDurationDays;
 
     @FXML
-    private TableColumn<Membership, String> colLast_update_date;
+    private TableColumn<MembershipWithBenefit, String> colLast_update_date;
+
+    // Campos de Benefit
+    @FXML
+    private TableColumn<MembershipWithBenefit, String> colDiscounts;
+
+    @FXML
+    private TableColumn<MembershipWithBenefit, Integer> colClasses;
+
+    @FXML
+    private TableColumn<MembershipWithBenefit, String> colVip;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Configurar columnas
-        colId.setCellValueFactory(cellData -> new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getId()).asObject());
-        colName.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(cellData.getValue().getName()));
-        colPrice.setCellValueFactory(cellData -> new javafx.beans.property.SimpleDoubleProperty(cellData.getValue().getPrice()).asObject());
-        colDurationDays.setCellValueFactory(cellData -> new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getDurationDays()).asObject());
-        colLast_update_date.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(
-                cellData.getValue().getLastUpdateDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+        colId.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getMembership().getId()).asObject());
+        colName.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getMembership().getName()));
+        colPrice.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getMembership().getPrice()).asObject());
+        colDurationDays.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getMembership().getDurationDays()).asObject());
+        colLast_update_date.setCellValueFactory(cellData -> new SimpleStringProperty(
+                cellData.getValue().getMembership().getLastUpdateDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
         ));
 
+        // Ahora los de Benefit
+//        colDiscounts.setCellValueFactory(cellData -> new SimpleBooleanProperty(cellData.getValue().getBenefit().getAccessToDiscountedProducts()));
+//        colVip.setCellValueFactory(cellData -> new SimpleBooleanProperty(cellData.getValue().getBenefit().getAccessToPremiumArea()));
+
+        colDiscounts.setCellValueFactory(cellData -> {
+            boolean access = cellData.getValue().getBenefit().getAccessToDiscountedProducts();
+            return new SimpleStringProperty(access ? "Sí" : "No");
+        });
+
+        colVip.setCellValueFactory(cellData -> {
+            boolean access = cellData.getValue().getBenefit().getAccessToPremiumArea();
+            return new SimpleStringProperty(access ? "Sí" : "No");
+        });
+
+//        colDiscounts.setCellValueFactory(cellData -> {
+//            boolean access = cellData.getValue().getBenefit().getAccessToDiscountedProducts();
+//            return new SimpleObjectProperty<>(new BooleanOption(access, access ? "Yes" : "No"));
+//        });
+        colClasses.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getBenefit().getFreeClasses()).asObject());
+
+//        colVip.setCellValueFactory(cellData -> {
+//            boolean access = cellData.getValue().getBenefit().getAccessToDiscountedProducts();
+//            return new SimpleObjectProperty<>(new BooleanOption(access, access ? "Yes" : "No"));
+//        });
+
+
         // Cargar usuarios
-        List<Membership> memberships = membershipService.getAllMemberships();
+        List<MembershipWithBenefit> memberships = membershipService.getAllMembershipsWithBenefit();
         membershipObservableList = FXCollections.observableArrayList(memberships);
         membershipTable.setItems(membershipObservableList);
 
@@ -70,10 +109,11 @@ public class ViewAllMembershipsController implements Initializable {
         });
 
         membershipTable.setRowFactory(tv -> {
-            TableRow<Membership> row = new TableRow<>();
+            TableRow<MembershipWithBenefit> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    Membership selectedMembership = row.getItem();
+                    Membership selectedMembership = row.getItem().getMembership();
+
                     Integer membershipId = selectedMembership.getId();
 
                     try {
@@ -90,15 +130,15 @@ public class ViewAllMembershipsController implements Initializable {
     @Autowired
     MembershipService membershipService;
 
-    private ObservableList<Membership> membershipObservableList;
+    private ObservableList<MembershipWithBenefit> membershipObservableList;
 
     private void filterMemberships(String query) {
         if (query == null || query.trim().isEmpty()) {
             membershipTable.setItems(membershipObservableList);
         } else {
             String lowerCaseQuery = query.toLowerCase();
-            List<Membership> filtered = membershipObservableList.stream()
-                    .filter(membership -> membership.getName().toLowerCase().contains(lowerCaseQuery))
+            List<MembershipWithBenefit> filtered = membershipObservableList.stream()
+                    .filter(membershipWithBenefit -> membershipWithBenefit.getMembership().getName().toLowerCase().contains(lowerCaseQuery))
                     .collect(Collectors.toList());
 
             membershipTable.setItems(FXCollections.observableArrayList(filtered));

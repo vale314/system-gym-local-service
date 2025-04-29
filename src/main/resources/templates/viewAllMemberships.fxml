@@ -42,9 +42,12 @@
         <columns>
             <TableColumn fx:id="colId" prefWidth="50" text="ID" />
             <TableColumn fx:id="colName" prefWidth="150" text="Nombre" />
-            <TableColumn fx:id="colPrice" prefWidth="200" text="Precio" />
-            <TableColumn fx:id="colDurationDays" prefWidth="120" text="Dias De Membresia" />
-            <TableColumn fx:id="colLast_update_date" prefWidth="150" text="Ultima Actualizacion Registro" />
+            <TableColumn fx:id="colPrice" prefWidth="101.99998474121094" text="Precio" />
+            <TableColumn fx:id="colDurationDays" prefWidth="123.39996337890625" text="Dias De Membresia" />
+            <TableColumn fx:id="colLast_update_date" prefWidth="133.5999755859375" text="Ultima Actualizacion Registro" />
+         <TableColumn fx:id="colDiscounts" prefWidth="91.4000244140625" text="Descuentos" />
+         <TableColumn fx:id="colClasses" prefWidth="52.0" text="Clases" />
+         <TableColumn fx:id="colVip" prefWidth="52.0" text="VIP" />
         </columns>
     </TableView>
 
