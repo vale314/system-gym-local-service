@@ -2,9 +2,11 @@ package com.bmastersystemgym.system_gym_web_service.controller;
 
 import com.bmastersystemgym.system_gym_web_service.modelo.Benefit;
 import com.bmastersystemgym.system_gym_web_service.modelo.Membership;
+import com.bmastersystemgym.system_gym_web_service.modelo.Subscription;
 import com.bmastersystemgym.system_gym_web_service.modelo.User;
 import com.bmastersystemgym.system_gym_web_service.service.BenefitService;
 import com.bmastersystemgym.system_gym_web_service.service.MembershipService;
+import com.bmastersystemgym.system_gym_web_service.service.SubscriptionService;
 import com.bmastersystemgym.system_gym_web_service.service.UserService;
 import com.bmastersystemgym.system_gym_web_service.utils.*;
 import javafx.event.ActionEvent;
@@ -69,6 +71,9 @@ public class SubscriptionController implements Initializable, HasId {
     @Autowired
     private UserSearch userSearch;
 
+    @Autowired
+    private SubscriptionService subscriptionService;
+
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {}
@@ -116,6 +121,10 @@ public class SubscriptionController implements Initializable, HasId {
         tFLeftDay.clear();
     }
 
+    public Optional<Subscription> getSubscription(Integer idUser) {
+        return subscriptionService.findByUserId(idUser);
+    }
+
     public void handleSearchUser() {
 
         if (!Validations.isValidId(id_User)) {
@@ -126,6 +135,7 @@ public class SubscriptionController implements Initializable, HasId {
 
         try {
             boolean isFound = showUserIfFound(userSearch.searchById(id_User));
+            logger.info(getSubscription(id_User).toString());
             if (isFound) return;
         } catch (NumberFormatException e) {
             logger.error("Error al parsear ID: {}", id_User, e);
@@ -162,7 +172,6 @@ public class SubscriptionController implements Initializable, HasId {
         tFName.setText(user.getName());
 
     }
-
 
     public void handleNew(){}
 

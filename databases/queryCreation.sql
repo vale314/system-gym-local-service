@@ -42,6 +42,7 @@ CREATE TABLE user_membership (
     membership_id INT NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (membership_id) REFERENCES memberships(membership_id) ON DELETE CASCADE
 );
