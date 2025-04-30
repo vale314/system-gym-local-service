@@ -332,6 +332,10 @@ public class UsersController implements Initializable, HasId {
         Node source = (Node) actionEvent.getSource();
         String id = source.getId();
 
+        if( id.equals("btnViewAllUsers")) {
+            Routes.navigateToWithPrev(Routes.VIEW_ALL_USERS, Routes.USERS);
+        }
+
         Routes.navigateTo(id);
     }
 

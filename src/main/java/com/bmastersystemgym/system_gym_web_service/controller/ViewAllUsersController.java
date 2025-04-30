@@ -6,6 +6,7 @@ import com.bmastersystemgym.system_gym_web_service.utils.Routes;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
@@ -13,12 +14,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.net.URL;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 @Component
-public class ViewAllUsersController {
+public class ViewAllUsersController implements Initializable, HasPrevRoute {
 
     @FXML
     private TextField searchField;
@@ -46,8 +49,15 @@ public class ViewAllUsersController {
 
     private ObservableList<User> userObservableList;
 
-    @FXML
-    public void initialize() throws IOException {
+    private String prevRoute;
+
+    @Override
+    public void setPrevRoute(String prevRoute) {
+        this.prevRoute = prevRoute;
+    }
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
         // Configurar columnas
         colId.setCellValueFactory(cellData -> new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getId()).asObject());
         colName.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(cellData.getValue().getName()));
@@ -76,7 +86,10 @@ public class ViewAllUsersController {
 
                     // Navegar a la vista de edición
                     try {
-                        Routes.navigateTo("-", Routes.USERS, userId); // o el nuevo método que armes
+                        if(prevRoute != null)
+                            Routes.navigateTo("-", prevRoute, userId);
+                        else
+                            Routes.navigateTo("-", Routes.USERS, userId); // o el nuevo método que armes
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }

@@ -1,6 +1,7 @@
 package com.bmastersystemgym.system_gym_web_service.utils;
 
 import com.bmastersystemgym.system_gym_web_service.controller.HasId;
+import com.bmastersystemgym.system_gym_web_service.controller.HasPrevRoute;
 import com.bmastersystemgym.system_gym_web_service.presentation.GymSystemFX;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -28,6 +29,7 @@ public class Routes {
     public static final String SETTINGS = "/templates/settings.fxml";
     public static final String INDEX = "/templates/index.fxml";
     public static final String VIEW_ALL_MEMBERSHIPS = "/templates/viewAllMemberships.fxml";
+    public static final String SUBSCRIPTION = "/templates/subscription.fxml";
 
     public static final String MESSAGE_DIALOG = "/templates/logger/messageDialog.fxml";
 
@@ -54,12 +56,17 @@ public class Routes {
         changeScene(fallback, id);
     }
 
+    public static void navigateToWithPrev(String fallback, String prevRoute) throws IOException {
+        changeScene(fallback, prevRoute);
+    }
+
     // Método que resuelve que ruta cargar según el ID del botón
     private static String resolveRoute(String routeId) {
         return switch (routeId) {
             case "btnViewAllUsers" -> VIEW_ALL_USERS;
             case "btnViewAllMemberships" -> VIEW_ALL_MEMBERSHIPS;
             case "imgMain", "imgLogo" -> DASHBOARD;
+            case "btnSubscription" -> SUBSCRIPTION;
             case "btnCharts" -> CHARTS;
             case "btnUsers" -> USERS;
             case "btnMemberships", "memberships" -> MEMBERSHIPS;
@@ -88,6 +95,7 @@ public class Routes {
 
     }
 
+    // Metodo sobre cargado para acceder al id que se paso por parametro
     public static void changeScene(String fxmlPath, Integer id) throws IOException {
         FXMLLoader loader = new FXMLLoader(Routes.class.getResource(fxmlPath));
         loader.setControllerFactory(GymSystemFX.applicationContext::getBean);
@@ -97,6 +105,23 @@ public class Routes {
         Object controller = loader.getController();
         if (controller instanceof HasId) {
             ((HasId) controller).setId(id);
+        }
+
+        Stage stage = GymSystemFX.getMainStage();
+        stage.setScene(new Scene(root));
+        stage.show();
+    }
+
+    // Hacemos navegacion con una ruta previa definida enviada por parametro a la clase
+    public static void changeScene(String fxmlPath, String prevRoute) throws IOException {
+        FXMLLoader loader = new FXMLLoader(Routes.class.getResource(fxmlPath));
+        loader.setControllerFactory(GymSystemFX.applicationContext::getBean);
+
+        Parent root = loader.load();
+
+        Object controller = loader.getController();
+        if (controller instanceof HasPrevRoute) {
+            ((HasPrevRoute) controller).setPrevRoute(prevRoute);
         }
 
         Stage stage = GymSystemFX.getMainStage();

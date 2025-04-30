@@ -92,7 +92,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="btnSuscripcion" layoutX="533.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Suscripcion" textFill="WHITE">
+      <Button fx:id="btnSubscription" layoutX="533.0" layoutY="180.0" mnemonicParsing="false" onAction="#handleBtn" prefHeight="54.0" prefWidth="142.0" style="-fx-background-color: #000000;" text="Suscripcion" textFill="WHITE">
          <font>
             <Font name="Tahoma Bold" size="17.0" />
          </font>

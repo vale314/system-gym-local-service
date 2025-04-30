@@ -13,7 +13,7 @@ public class Validations {
     }
 
     public static boolean isValidId(Integer id){
-        return id != null && id > 0 && id <= 999;
+        return id != null && id > 0 && id <= 9999;
     }
 
     public static boolean isValidEmail(String email){
