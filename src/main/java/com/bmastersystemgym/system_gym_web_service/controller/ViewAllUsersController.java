@@ -2,6 +2,7 @@ package com.bmastersystemgym.system_gym_web_service.controller;
 
 import com.bmastersystemgym.system_gym_web_service.modelo.User;
 import com.bmastersystemgym.system_gym_web_service.service.UserService;
+import com.bmastersystemgym.system_gym_web_service.utils.IdInfo;
 import com.bmastersystemgym.system_gym_web_service.utils.Routes;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -82,14 +83,17 @@ public class ViewAllUsersController implements Initializable, HasPrevRoute {
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
                     User selectedUser = row.getItem();
-                    Integer userId = selectedUser.getId(); // Suponiendo que tienes un getId()
+
+                    Integer userId = selectedUser.getId();
+
+                    IdInfo userInfo = new IdInfo(userId, Routes.VIEW_ALL_USERS);
 
                     // Navegar a la vista de edición
                     try {
                         if(prevRoute != null)
-                            Routes.navigateTo("-", prevRoute, userId);
+                            Routes.navigateTo("-", prevRoute, userInfo);
                         else
-                            Routes.navigateTo("-", Routes.USERS, userId); // o el nuevo método que armes
+                            Routes.navigateTo("-", Routes.USERS, userInfo); // o el nuevo método que armes
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }

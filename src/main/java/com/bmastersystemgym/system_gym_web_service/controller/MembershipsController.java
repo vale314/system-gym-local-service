@@ -400,8 +400,8 @@ public class MembershipsController implements Initializable, HasId {
     }
 
     @Override
-    public void setId(Integer membershipId) {
-        tFSearch.setText(membershipId.toString());
+    public void setId(IdInfo membershipId) {
+        tFSearch.setText(membershipId.getId().toString());
         handleSearch();
     }
 

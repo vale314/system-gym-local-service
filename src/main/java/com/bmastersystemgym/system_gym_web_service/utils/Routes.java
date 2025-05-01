@@ -52,13 +52,17 @@ public class Routes {
         changeScene(fallback);
     }
 
-    public static void navigateTo(String routeId, String fallback, Integer id) throws IOException {
+    public static void navigateTo(String routeId, String fallback, IdInfo id) throws IOException {
         changeScene(fallback, id);
     }
 
     public static void navigateToWithPrev(String fallback, String prevRoute) throws IOException {
         changeScene(fallback, prevRoute);
     }
+
+//    public static void navigateToWithPrevAndId(String fallback, String prevRoute, Integer id) throws IOException {
+//        changeScene(fallback, prevRoute, id);
+//    }
 
     // Método que resuelve que ruta cargar según el ID del botón
     private static String resolveRoute(String routeId) {
@@ -95,8 +99,8 @@ public class Routes {
 
     }
 
-    // Metodo sobre cargado para acceder al id que se paso por parametro
-    public static void changeScene(String fxmlPath, Integer id) throws IOException {
+//    // Metodo sobre cargado para acceder al id que se paso por parametro
+    public static void changeScene(String fxmlPath, IdInfo idInfo) throws IOException {
         FXMLLoader loader = new FXMLLoader(Routes.class.getResource(fxmlPath));
         loader.setControllerFactory(GymSystemFX.applicationContext::getBean);
 
@@ -104,7 +108,7 @@ public class Routes {
 
         Object controller = loader.getController();
         if (controller instanceof HasId) {
-            ((HasId) controller).setId(id);
+            ((HasId) controller).setId(idInfo);
         }
 
         Stage stage = GymSystemFX.getMainStage();
@@ -128,6 +132,27 @@ public class Routes {
         stage.setScene(new Scene(root));
         stage.show();
     }
+
+    // Hacemos navegacion con una ruta previa definida enviada por parametro a la clase y el id
+//    public static void changeScene(String fxmlPath, String prevRoute, Integer id) throws IOException {
+//        FXMLLoader loader = new FXMLLoader(Routes.class.getResource(fxmlPath));
+//        loader.setControllerFactory(GymSystemFX.applicationContext::getBean);
+//
+//        Parent root = loader.load();
+//
+//        Object controller = loader.getController();
+//        if (controller instanceof HasPrevRoute) {
+//            ((HasPrevRoute) controller).setPrevRoute(prevRoute);
+//        }
+//
+//        if (controller instanceof HasId) {
+//            ((HasId) controller).setId(id);
+//        }
+//
+//        Stage stage = GymSystemFX.getMainStage();
+//        stage.setScene(new Scene(root));
+//        stage.show();
+//    }
 
 
     // Método para abrir una nueva ventana (nuevo Stage)

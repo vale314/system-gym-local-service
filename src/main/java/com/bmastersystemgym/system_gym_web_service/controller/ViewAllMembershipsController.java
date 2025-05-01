@@ -6,6 +6,7 @@ import com.bmastersystemgym.system_gym_web_service.modelo.User;
 import com.bmastersystemgym.system_gym_web_service.modelo.utils.MembershipWithBenefit;
 import com.bmastersystemgym.system_gym_web_service.service.MembershipService;
 import com.bmastersystemgym.system_gym_web_service.utils.BooleanOption;
+import com.bmastersystemgym.system_gym_web_service.utils.IdInfo;
 import com.bmastersystemgym.system_gym_web_service.utils.Routes;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
@@ -29,7 +30,7 @@ import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 @Component
-public class ViewAllMembershipsController implements Initializable {
+public class ViewAllMembershipsController implements Initializable, HasPrevRoute {
 
     @FXML
     private TextField searchField;
@@ -61,6 +62,8 @@ public class ViewAllMembershipsController implements Initializable {
 
     @FXML
     private TableColumn<MembershipWithBenefit, String> colVip;
+
+    private String prevRoute;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -116,8 +119,13 @@ public class ViewAllMembershipsController implements Initializable {
 
                     Integer membershipId = selectedMembership.getId();
 
+                    IdInfo membershipInfo = new IdInfo(membershipId, Routes.VIEW_ALL_MEMBERSHIPS);
+
                     try {
-                        Routes.navigateTo("-", Routes.MEMBERSHIPS, membershipId);
+                        if(prevRoute != null)
+                            Routes.navigateTo("-", prevRoute, membershipInfo);
+                        else
+                            Routes.navigateTo("-", Routes.MEMBERSHIPS, membershipInfo);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -156,5 +164,10 @@ public class ViewAllMembershipsController implements Initializable {
         }
 
         Routes.navigateTo(id);
+    }
+
+    @Override
+    public void setPrevRoute(String prevRoute) {
+        this.prevRoute = prevRoute;
     }
 }

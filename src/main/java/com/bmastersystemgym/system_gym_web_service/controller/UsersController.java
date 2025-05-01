@@ -340,8 +340,8 @@ public class UsersController implements Initializable, HasId {
     }
 
     @Override
-    public void setId(Integer userId) {
-        tFSearch.setText(userId.toString());
+    public void setId(IdInfo idInfo) {
+        tFSearch.setText(idInfo.getId().toString());
         handleSearch();
     }
 }
