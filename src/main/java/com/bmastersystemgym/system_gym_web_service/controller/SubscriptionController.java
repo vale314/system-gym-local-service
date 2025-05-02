@@ -125,7 +125,7 @@ public class SubscriptionController implements Initializable, HasId {
             btnViewAllMemberships.setDisable(!this.subscription.getActive());
 
         if(this.subscription == null) btnViewAllMemberships.setDisable(false);
-        
+
     }
 
     @FXML
@@ -229,6 +229,13 @@ public class SubscriptionController implements Initializable, HasId {
         }
         tfNotes.setText(benefit.getNotes());
 
+        if(subscription != null)
+            if(subscription.getActive())
+                lbMembership.setText("Membresia Activa");
+            else
+                lbMembership.setText("Membresia Vencida");
+        else
+            lbMembership.setText("Membresia No Asignada");
     }
 
     private void getValues() {
@@ -332,7 +339,21 @@ public class SubscriptionController implements Initializable, HasId {
 
         LocalDate endDate = LocalDate.now().plusDays(this.membership.getDurationDays());
 
-        Subscription subscription = new Subscription(this.user, this.membership, LocalDate.now(), endDate);
+
+        Optional<User> user = userService.getUserById(this.user.getId());
+        Optional<Membership> membership = membershipService.getMembershipById(this.membership.getId());
+
+        if(user.isEmpty() || membership.isEmpty()) {
+            MessagePopup.showMessage("Error No Se Pudo Guardar", "Paso Un Error No Pudo Guardarse", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
+            resetValues();
+            return;
+        }
+
+        logger.info(user.get().toString());
+        logger.info(membership.get().toString());
+
+        Subscription subscription = new Subscription(user.get(), membership.get(), LocalDate.now(), endDate);
+
         try {
             subscriptionService.saveSubscription(subscription);
         }catch (Exception e) {
@@ -353,6 +374,8 @@ public class SubscriptionController implements Initializable, HasId {
         } catch (Exception e) {
             logger.error("Error al eliminar: " + e.getMessage(), e);
         }
+
+        MessagePopup.showMessage("La subscripcion se elimino con exito", "Membresia eliminada con exito","Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
     }
 
 

@@ -7,7 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.sql.Timestamp;
 
 @Entity
-@Table(name = "user", uniqueConstraints = {
+@Table(name = "user_gym", uniqueConstraints = {
         @UniqueConstraint(columnNames = "email")
 })
 public class User {
