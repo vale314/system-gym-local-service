@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 public class SubscriptionContext {
     private Integer userId;
     private Integer membershipId;
-
     private Integer benefitId;
 
     private User user;
@@ -19,14 +18,16 @@ public class SubscriptionContext {
     private Subscription subscription;
 
     public void resetContext() {
-        userId = null;
-        membershipId = null;
-        benefitId = null;
-        user = null;
-        membership = null;
-        benefit = null;
-        subscription = null;
+        this.userId = null;
+        this.membershipId = null;
+        this.benefitId = null;
+        this.user = null;
+        this.membership = null;
+        this.benefit = null;
+        this.subscription = null;
     }
+
+    // Getters y setters omitidos aquí por brevedad
 
     public Integer getBenefitId() {
         return benefitId;

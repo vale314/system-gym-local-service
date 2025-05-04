@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -23,26 +22,25 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     public List<Subscription> getAllSubscriptions() {
-        return subscriptionRepository.findAll()
+        return subscriptionRepository.findAllByIsDeletedFalse()
                 .stream()
                 .map(this::verifyAndUpdateSubscriptionStatus)
                 .collect(Collectors.toList());
-//        if (!subscriptionRepository.findAll().isEmpty()) {
-//            return subscriptionRepository.findAll().
-//                    stream().
-//                    filter((Subscription::getActive)).collect(Collectors.toList());
-//        }
-//        return Collections.emptyList();
     }
+
 
     @Override
     public Optional<Subscription> getSubscriptionById(Integer id) {
-        if(id == null) return Optional.empty();
+        if (id == null) return Optional.empty();
 
         Optional<Subscription> subscription = subscriptionRepository.findById(id);
 
-        if(subscription.isPresent()) {
-            Subscription verified = verifyAndUpdateSubscriptionStatus(subscription.get());
+        if (subscription.isPresent()) {
+            Subscription sub = subscription.get();
+
+            if (Boolean.TRUE.equals(sub.getDeleted())) return Optional.empty();
+
+            Subscription verified = verifyAndUpdateSubscriptionStatus(sub);
             if (verified.getActive()) return Optional.of(verified);
         }
 
@@ -50,45 +48,63 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
 
+
     public Subscription verifyAndUpdateSubscriptionStatus(Subscription subscription) {
-        if (subscription == null) return null;
-
-        LocalDate today = LocalDate.now();
-
-        if (subscription.getActive() && subscription.getEndDate().isBefore(today)) {
-            subscription.setActive(false);
-            return subscriptionRepository.save(subscription); // se actualiza a inactiva
+        if (subscription == null || subscription.getDeleted()) {
+            return subscription; // No se valida si está eliminada o nula
         }
 
-        return subscription;
+        // Solo se considera para actualizar si fue confirmada con pago
+        if (!subscription.isPaymentConfirmed()) {
+            return subscription; // No hacemos nada hasta que se pague
+        }
+
+        LocalDate today = LocalDate.now();
+        boolean changed = false;
+
+        // Si la suscripción está activa pero venció → desactivarla
+        if (subscription.getActive() && subscription.getEndDate().isBefore(today)) {
+            subscription.setActive(false);
+            changed = true;
+        }
+
+        // Si está desactivada, pero aún no vence → activarla (caso cuando se pagó pero no se había activado)
+        if (!subscription.getActive() && !subscription.getEndDate().isBefore(today)) {
+            subscription.setActive(true);
+            changed = true;
+        }
+
+        // Solo guardamos si hubo un cambio
+        return changed ? subscriptionRepository.save(subscription) : subscription;
     }
 
 
-    //Devuelve la primera activa y no vencida, sino regresa la primera vencida y si no regresa empty
+
     @Override
     public Optional<Subscription> findByUserId(Integer id) {
         LocalDate today = LocalDate.now();
 
-        // Buscar suscripción activa y no vencida
+        // Buscar suscripción activa (no vencida), y no eliminada
         Optional<Subscription> activeSubscription = subscriptionRepository
-                .findFirstByUserIdAndIsActiveTrueAndEndDateAfterOrderByEndDateDesc(id, today);
+                .findFirstByUserIdAndIsActiveTrueAndIsDeletedFalseAndEndDateAfterOrderByEndDateDesc(id, today);
 
         if (activeSubscription.isPresent()) {
             Subscription verified = verifyAndUpdateSubscriptionStatus(activeSubscription.get());
             return Optional.of(verified);
         }
 
-        // Buscar la última suscripción (aunque esté inactiva o vencida)
-        Optional<Subscription> lastSubscription = subscriptionRepository.findTopByUserIdOrderByEndDateDesc(id);
+        // Buscar la última suscripción (aunque esté vencida), que no esté eliminada
+        Optional<Subscription> lastSubscription = subscriptionRepository
+                .findTopByUserIdAndIsDeletedFalseOrderByEndDateDesc(id);
 
         if (lastSubscription.isPresent()) {
             Subscription verified = verifyAndUpdateSubscriptionStatus(lastSubscription.get());
             return Optional.of(verified);
         }
 
-        // Si no hay ninguna suscripción
         return Optional.empty();
     }
+
 
     @Override
     public Subscription saveSubscription(Subscription subscription) {
@@ -98,21 +114,24 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
 
     @Override
-    public void deleteSubscription(Integer id) {
-        Optional<Subscription> optional = subscriptionRepository.findTopByUserIdAndIsActiveTrue(id);
+    public boolean deleteSubscription(Integer userId) {
+        Optional<Subscription> optional = getSubscriptionById(userId);
+
+        System.out.println(optional.toString());
 
         if (optional.isPresent()) {
             Subscription sub = optional.get();
-            // Verifica y actualiza si está vencida
+
+            // Verifica vencimiento antes de marcar eliminación
             sub = verifyAndUpdateSubscriptionStatus(sub);
 
-            // Si aún está activa después de la verificación, la marcamos como inactiva por eliminación lógica
-            if (sub.getActive()) {
-                sub.setActive(false);
-                subscriptionRepository.save(sub);
-            }
+            sub.setDeleted(true);     // eliminación lógica real
+            subscriptionRepository.save(sub);
+
         }
+        return false;
     }
+
 
 
     @Override
@@ -120,11 +139,17 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         Optional<Subscription> optional = subscriptionRepository.findById(id);
 
         if (optional.isPresent()) {
-            Subscription verified = verifyAndUpdateSubscriptionStatus(optional.get());
-            return verified.getActive(); // Solo consideras existente si está activa
+            Subscription subscription = optional.get();
+
+            // Evitar verificar suscripciones eliminadas
+            if (Boolean.TRUE.equals(subscription.getDeleted())) return false;
+
+            Subscription verified = verifyAndUpdateSubscriptionStatus(subscription);
+            return verified.getActive(); // Solo considerar si está activa
         }
 
         return false;
     }
+
 
 }

@@ -21,15 +21,20 @@ public class Subscription {
     @JoinColumn(name = "membership_id", nullable = false)
     private Membership membership;
 
-    @Column(name = "start_date", nullable = false)
-    private LocalDate startDate;
+    @Column(name = "start_date")
+    private LocalDate startDate = null;
 
-    @Column(name = "end_date", nullable = false)
-    private LocalDate endDate;
+    @Column(name = "end_date")
+    private LocalDate endDate = null;
 
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
+
+    @Column(name = "is_payment_confirmed", nullable = false)
+    private boolean isPaymentConfirmed = false;
 
     // Constructors
 
@@ -66,6 +71,14 @@ public class Subscription {
         this.user = user;
     }
 
+    public boolean isPaymentConfirmed() {
+        return isPaymentConfirmed;
+    }
+
+    public void setPaymentConfirmed(boolean paymentConfirmed) {
+        isPaymentConfirmed = paymentConfirmed;
+    }
+
     public Membership getMembership() {
         return membership;
     }
@@ -90,6 +103,14 @@ public class Subscription {
         this.endDate = endDate;
     }
 
+    public Boolean getDeleted() {
+        return isDeleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        isDeleted = deleted;
+    }
+
     @Override
     public String toString() {
         return "UserMembership{" +
@@ -98,6 +119,9 @@ public class Subscription {
                 ", membership=" + (membership != null ? membership.getId() : null) +
                 ", startDate=" + startDate +
                 ", endDate=" + endDate +
+                ", is_active=" + isActive +
+                ", is_deleted=" + isDeleted +
+                ", is_payment_confirmed" + isPaymentConfirmed +
                 '}';
     }
 

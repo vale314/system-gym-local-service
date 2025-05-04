@@ -2,7 +2,7 @@ CREATE DATABASE gym_local;
 USE gym_local;
 
 -- Table: Users (Gym Clients)
-CREATE TABLE user (
+CREATE TABLE user_gym (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100),
@@ -40,11 +40,13 @@ CREATE TABLE user_membership (
     user_membership_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     membership_id INT NOT NULL,
-    start_date DATE NOT NULL,
-    end_date DATE NOT NULL,
+    start_date DATE NULL,
+    end_date DATE NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (membership_id) REFERENCES memberships(membership_id) ON DELETE CASCADE
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    is_payment_confirmed BOOLEAN NULL DEFAULT FALSE,
+    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (membership_id) REFERENCES membership(membership_id) ON DELETE CASCADE
 );
 
 -- Table: Attendance (Records check-ins at the gym)
@@ -53,7 +55,7 @@ CREATE TABLE attendance (
     user_id INT NOT NULL,
     check_in_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     check_out_time TIMESTAMP NULL, -- NULL initially, updated on check-out
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE
 );
 
 -- Table: Employees
@@ -74,7 +76,7 @@ CREATE TABLE payment (
     amount DECIMAL(10,2) NOT NULL,
     payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     payment_method ENUM('cash', 'card', 'transfer') NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE
 );
 
 -- Table: Products (For gym sales, such as supplements or accessories)
@@ -96,7 +98,7 @@ CREATE TABLE sale (
     quantity INT NOT NULL,
     total DECIMAL(10,2) NOT NULL,
     sale_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
 );
 
@@ -119,7 +121,7 @@ CREATE TABLE user_personal_trainer (
     trainer_id INT NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE,
     FOREIGN KEY (trainer_id) REFERENCES personal_trainers(trainer_id) ON DELETE CASCADE
 );
 
@@ -140,6 +142,6 @@ CREATE TABLE user_class (
     user_id INT NOT NULL,
     class_id INT NOT NULL,
     status ENUM('registered', 'canceled', 'completed') DEFAULT 'registered',
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE,
     FOREIGN KEY (class_id) REFERENCES classes(class_id) ON DELETE CASCADE
 );

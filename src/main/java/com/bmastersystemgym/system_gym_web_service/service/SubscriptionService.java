@@ -14,7 +14,7 @@ public interface SubscriptionService {
 
     Subscription saveSubscription(Subscription subscription);
 
-    void deleteSubscription(Integer id);
+    boolean deleteSubscription(Integer id);
 
     boolean existsById(Integer id);
 
