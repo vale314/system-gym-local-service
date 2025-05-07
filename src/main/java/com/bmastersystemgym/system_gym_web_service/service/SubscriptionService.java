@@ -1,6 +1,7 @@
 package com.bmastersystemgym.system_gym_web_service.service;
 
 import com.bmastersystemgym.system_gym_web_service.modelo.Subscription;
+import com.bmastersystemgym.system_gym_web_service.modelo.utils.SubscriptionFullView;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +10,8 @@ public interface SubscriptionService {
     List<Subscription> getAllSubscriptions();
 
     Optional<Subscription> getSubscriptionById(Integer id);
+
+    List<SubscriptionFullView> getAllFullSubscriptions();
 
     Optional<Subscription> findByUserId(Integer userId);
 

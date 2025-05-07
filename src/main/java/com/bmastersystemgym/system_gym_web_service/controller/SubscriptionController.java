@@ -154,6 +154,10 @@ public class SubscriptionController implements Initializable, HasId {
             Routes.navigateToWithPrev(Routes.VIEW_ALL_MEMBERSHIPS, Routes.SUBSCRIPTION);
             return;
         }
+        if(id.equals("btnViewAllSubscription")) {
+            Routes.navigateToWithPrev(Routes.VIEW_ALL_SUBSCRIPTIONS, Routes.SUBSCRIPTION);
+            return;
+        }
 
         resetValues();
         Routes.navigateTo(id);

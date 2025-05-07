@@ -30,6 +30,7 @@ public class Routes {
     public static final String INDEX = "/templates/index.fxml";
     public static final String VIEW_ALL_MEMBERSHIPS = "/templates/viewAllMemberships.fxml";
     public static final String SUBSCRIPTION = "/templates/subscription.fxml";
+    public static final String VIEW_ALL_SUBSCRIPTIONS = "/templates/viewAllSubscription.fxml";
 
     public static final String MESSAGE_DIALOG = "/templates/logger/messageDialog.fxml";
 

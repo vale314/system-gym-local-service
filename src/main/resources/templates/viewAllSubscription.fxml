@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bmastersystemgym.system_gym_web_service.controller.ViewAllSubscriptionController">
+
+
+    <ImageView fx:id="imgLogo" fitHeight="70.0" fitWidth="189.0" layoutX="372.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+        <image>
+            <Image url="@../static/images/logo_horizontal.jpg" />
+        </image>
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+    </ImageView>
+    <ImageView fx:id="imgBack" fitHeight="56.0" fitWidth="65.0" layoutX="23.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+        <image>
+            <Image url="@../static/images/flecha-izquierda.png" />
+        </image>
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+    </ImageView>
+    <ImageView fx:id="imgMain" fitHeight="56.0" fitWidth="56.0" layoutX="814.0" layoutY="14.0" onMouseClicked="#handleRoutesImages" pickOnBounds="true" preserveRatio="true">
+        <image>
+            <Image url="@../static/images/pagina-de-inicio.png" />
+        </image>
+        <cursor>
+            <Cursor fx:constant="HAND" />
+        </cursor>
+    </ImageView>
+
+    <!-- Tabla de usuarios -->
+    <TableView fx:id="userTable" layoutX="14.0" layoutY="148.0" prefHeight="440.0" prefWidth="874.0">
+        <columns>
+            <TableColumn fx:id="colId" prefWidth="97.60000610351562" text="ID Subscripcion" />
+            <TableColumn fx:id="colIdUser" minWidth="0.0" prefWidth="76.0" text="ID Usuario" />
+            <TableColumn fx:id="colNameUser" prefWidth="291.20001220703125" text="Nombre" />
+            <TableColumn fx:id="colMembership" prefWidth="151.20001220703125" text="Membresia" />
+            <TableColumn fx:id="colPrice" minWidth="0.0" prefWidth="100.79998779296875" text="Precio" />
+            <TableColumn fx:id="colIsActive" prefWidth="87.0" text="Activa" />
+        </columns>
+    </TableView>
+</AnchorPane>
