@@ -73,7 +73,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 "INNER JOIN user_gym u ON s.user_id = u.user_id " +
                 "INNER JOIN membership m ON s.membership_id = m.membership_id " +
                 "INNER JOIN benefit b ON m.membership_id = b.membership_id " +
-                "WHERE s.is_deleted = false AND u.is_active = true AND m.is_active = true";
+                "WHERE s.is_deleted = false AND m.is_active = true";
 
         Query query = entityManager.createNativeQuery(sql);
         List<Object[]> results = query.getResultList();

@@ -17,6 +17,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.input.MouseEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,231 +30,174 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.stream.Stream;
 
 @Component
 public class SubscriptionController implements Initializable, HasId {
-
     private static final Logger logger = LoggerFactory.getLogger(SubscriptionController.class);
 
+    // FXML fields: Usuario
     @FXML
-    private TextField tFID;
-
-    @FXML
-    private TextField tFDate;
-
-
-    @FXML
-    private TextField tFName;
-
-    @FXML
-    private TextField tFMembership;
-
-    @FXML
-    private TextField tFDays;
-
-    @FXML
-    private TextField tFPrice;
-
-    @FXML
-    private TextField tFDiscounts;
-
-    @FXML
-    private TextField tFClasses;
-
-    @FXML
-    private TextField tFLeftDay;
-
+    private TextField tFID, tFDate, tFName, tFMembership, tFDays, tFPrice, tFDiscounts, tFClasses, tFLeftDay, tfNotes;
     @FXML
     private Label lbMembership;
-
     @FXML
-    private Button btnViewAllMemberships;
+    private Button btnViewAllMemberships, btnNewSubscription;
 
-    @FXML
-    private Button btnNewSubscription;
-
-    @FXML
-    private TextField tfNotes;
-
+    // Servicios
     @Autowired
     private MembershipService membershipService;
-
     @Autowired
     private BenefitService benefitService;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private UserSearch userSearch;
-
     @Autowired
     private SubscriptionService subscriptionService;
-
     @Autowired
     private SubscriptionContext subscriptionContext;
 
-    private Integer id_User;
-
-    private Integer id_Membership;
-
+    // Estado actual
+    private Integer id_User, id_Membership;
     private User user;
-
     private Membership membership;
-
     private Benefit benefit;
-
     private Subscription subscription;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        logger.info("Inicializando controlador...");
-
-        // Siempre comienza con el botón deshabilitado
+        logger.info("Inicializando controlador de subscripciones...");
         btnViewAllMemberships.setDisable(true);
 
-        // Recupera todo del contexto
         if (subscriptionContext.getSubscription() != null) {
-            this.subscription = subscriptionContext.getSubscription();
-            this.user = subscriptionContext.getUser();
-            this.membership = subscriptionContext.getMembership();
-            this.benefit = subscriptionContext.getBenefit();
-            this.id_User = subscriptionContext.getUserId();
-            this.id_Membership = subscriptionContext.getMembershipId();
-
-            btnViewAllMemberships.setDisable(!this.subscription.getActive());
+            loadFromContext();
         } else {
-            // Si no hay subscripción, el botón queda activado para nuevo registro
             btnViewAllMemberships.setDisable(false);
         }
     }
 
-    @FXML
-    private void handleRoutesImages(MouseEvent event) throws IOException {
-        Node clickedNode = (Node) event.getSource();
-        String id = clickedNode.getId();
+    private void loadFromContext() {
+        this.subscription = subscriptionContext.getSubscription();
+        this.user = subscriptionContext.getUser();
+        this.membership = subscriptionContext.getMembership();
+        this.benefit = subscriptionContext.getBenefit();
+        this.id_User = subscriptionContext.getUserId();
+        this.id_Membership = subscriptionContext.getMembershipId();
 
-        if( id.equals("imgBack")) {
-            Routes.navigateTo(id, Routes.DASHBOARD);
-            return;
-        }
-
-        resetValues();
-        Routes.navigateTo(id);
+        btnViewAllMemberships.setDisable(!Boolean.TRUE.equals(subscription.getActive()));
     }
 
-    public void handleRoutes(ActionEvent actionEvent) throws IOException{
-        Node source = (Node) actionEvent.getSource();
-        String id = source.getId();
+    @FXML
+    private void handleRoutesImages(MouseEvent event) throws IOException {
+        String id = ((Node) event.getSource()).getId();
+        if ("imgBack".equals(id)) {
+            Routes.navigateTo(id, Routes.DASHBOARD);
+        } else {
+            resetValues();
+            Routes.navigateTo(id);
+        }
+    }
 
-        if( id.equals("btnViewAllUsers")) {
-            Routes.navigateToWithPrev(Routes.VIEW_ALL_USERS, Routes.SUBSCRIPTION);
-            return;
+    public void handleRoutes(ActionEvent actionEvent) throws IOException {
+        String id = ((Node) actionEvent.getSource()).getId();
+        switch (id) {
+            case "btnViewAllUsers" -> Routes.navigateToWithPrev(Routes.VIEW_ALL_USERS, Routes.SUBSCRIPTION);
+            case "btnViewAllMemberships" -> Routes.navigateToWithPrev(Routes.VIEW_ALL_MEMBERSHIPS, Routes.SUBSCRIPTION);
+            case "btnViewAllSubscription" ->
+                    Routes.navigateToWithPrev(Routes.VIEW_ALL_SUBSCRIPTIONS, Routes.SUBSCRIPTION);
+            default -> {
+                resetValues();
+                Routes.navigateTo(id);
+            }
         }
-        if (id.equals("btnViewAllMemberships")) {
-            Routes.navigateToWithPrev(Routes.VIEW_ALL_MEMBERSHIPS, Routes.SUBSCRIPTION);
-            return;
-        }
-        if(id.equals("btnViewAllSubscription")) {
-            Routes.navigateToWithPrev(Routes.VIEW_ALL_SUBSCRIPTIONS, Routes.SUBSCRIPTION);
-            return;
-        }
-
-        resetValues();
-        Routes.navigateTo(id);
     }
 
     @Override
     public void setId(IdInfo idInfo) {
-        if(idInfo.getRoute().equals(Routes.VIEW_ALL_USERS)) {
-            this.id_User = idInfo.getId();
-            subscriptionContext.setUserId(id_User);
-            handleSearchUser();
-        }if(this.user != null && idInfo.getRoute().equals(Routes.VIEW_ALL_MEMBERSHIPS)) {
-            this.id_Membership = idInfo.getId();
-            subscriptionContext.setMembershipId(id_Membership);
-            getValues();
+        switch (idInfo.getRoute()) {
+            case Routes.VIEW_ALL_USERS -> {
+                this.id_User = idInfo.getId();
+                subscriptionContext.setUserId(id_User);
+                handleSearchUser();
+            }
+            case Routes.VIEW_ALL_MEMBERSHIPS -> {
+                if (this.user != null) {
+                    this.id_Membership = idInfo.getId();
+                    subscriptionContext.setMembershipId(id_Membership);
+                    getValues();
+                }
+            }
+            case Routes.VIEW_ALL_SUBSCRIPTIONS -> getSubscriptionById(idInfo.getId());
         }
-
     }
 
     private void resetValues() {
-        // Limpia campos de texto
-        tFID.clear();
-        tFDate.clear();
-        tFName.clear();
-        tFPrice.clear();
-        tFMembership.clear();
-        tFDays.clear();
-        tFClasses.clear();
-        tFDiscounts.clear();
-        tfNotes.clear();
-        tFLeftDay.clear();
-
-        // Limpia etiquetas y botones
+        Stream.of(tFID, tFDate, tFName, tFPrice, tFMembership, tFDays, tFClasses, tFDiscounts, tfNotes, tFLeftDay)
+                .forEach(TextInputControl::clear);
         lbMembership.setText("");
         btnViewAllMemberships.setDisable(true);
-
-        // Limpia IDs y objetos locales
-        this.id_User = null;
-        this.id_Membership = null;
-        this.user = null;
-        this.membership = null;
-        this.benefit = null;
-        this.subscription = null;
-
-        // Limpia contexto global
+        id_User = id_Membership = null;
+        user = null;
+        membership = null;
+        benefit = null;
+        subscription = null;
         subscriptionContext.resetContext();
     }
 
+    private void getSubscriptionById(Integer id) {
+        subscriptionService.getSubscriptionById(id).ifPresentOrElse(sub -> {
+            this.subscription = sub;
+            this.user = userService.getUserById(sub.getUser().getId()).orElse(null);
+            this.membership = membershipService.getMembershipById(sub.getMembership().getId()).orElse(null);
+            this.benefit = benefitService.findByMembershipId(this.membership).orElse(null);
+
+            if (user == null || membership == null || benefit == null) return;
+
+            subscriptionContext.setSubscription(subscription);
+            subscriptionContext.setUser(user);
+            subscriptionContext.setMembership(membership);
+            subscriptionContext.setBenefit(benefit);
+            subscriptionContext.setUserId(user.getId());
+            subscriptionContext.setBenefitId(benefit.getId());
+
+            setValues();
+        }, () -> MessagePopup.showMessage("Usuario No Encontrado", "No pudo encontrarse el usuario.", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false));
+    }
 
     private Optional<Subscription> getSubscription(Integer idUser) {
         return subscriptionService.findByUserId(idUser);
     }
 
-    public long getRemainingDays(LocalDate endDate) {
-
+    private long getRemainingDays(LocalDate endDate) {
         LocalDate today = LocalDate.now();
-
-        if (endDate.isBefore(today) || endDate.isEqual(today)) {
-            return 0;
-        }
-
-        return ChronoUnit.DAYS.between(today, endDate);
+        return !endDate.isAfter(today) ? 0 : ChronoUnit.DAYS.between(today, endDate);
     }
-
 
     private void setValues() {
         if (user == null || membership == null || benefit == null) {
-            logger.warn("No se puede establecer valores: user, membership o benefit son nulos");
+            logger.warn("Valores incompletos para mostrar subscripción");
             lbMembership.setText("Datos incompletos para mostrar la membresía");
             btnNewSubscription.setDisable(true);
             btnViewAllMemberships.setDisable(true);
             return;
         }
 
-        // Datos del usuario y membresía
-        tFName.setText(user.getName() != null ? user.getName() : "");
-        tFMembership.setText(membership.getName() != null ? membership.getName() : "");
+        tFName.setText(defaultIfNull(user.getName()));
+        tFMembership.setText(defaultIfNull(membership.getName()));
         tFDays.setText(String.valueOf(membership.getDurationDays()));
         tFPrice.setText(String.valueOf(membership.getPrice()));
-
-        // Datos del beneficio
-        tFDiscounts.setText(Boolean.TRUE.equals(benefit.getAccessToDiscountedProducts()) ? "SI" : "No");
+        tFDiscounts.setText(Boolean.TRUE.equals(benefit.getAccessToDiscountedProducts()) ? "SI" : "NO");
         tFClasses.setText(String.valueOf(benefit.getFreeClasses()));
-        tfNotes.setText(benefit.getNotes() != null ? benefit.getNotes() : "");
-
-        // Días restantes
-        long remainingDays = (subscription != null && subscription.getEndDate() != null)
+        tfNotes.setText(defaultIfNull(benefit.getNotes()));
+        tFLeftDay.setText(String.valueOf(subscription != null && subscription.getEndDate() != null
                 ? getRemainingDays(subscription.getEndDate())
-                : 0;
-        tFLeftDay.setText(String.valueOf(remainingDays));
+                : 0));
 
-        // Evaluar estado de la membresía
+        // Estado de la suscripción
         if (subscription == null) {
             setMembershipState("Membresía NO ASOCIADA", "AGREGAR SUSCRIPCIÓN", "AGREGAR MEMBRESÍA", true, true);
         } else if (subscription.getStartDate() == null || subscription.getEndDate() == null) {
-            // Asociada pero sin fechas → aún no pagada
             setMembershipState("Membresía ASOCIADA, NO PAGADA", "AGREGAR SUSCRIPCIÓN", "AGREGAR SUSCRIPCIÓN", false, false);
         } else if (Boolean.TRUE.equals(subscription.getActive())) {
             setMembershipState("Membresía ACTIVA", "SELECCIONAR MEMBRESÍA", "SELECCIONAR MEMBRESÍA", false, false);
@@ -262,145 +206,95 @@ public class SubscriptionController implements Initializable, HasId {
         }
     }
 
-    private void setMembershipState(String labelText, String newSubText, String viewAllText, boolean activeNewSubcription, boolean activeViewAllMembership) {
+    private void setMembershipState(String labelText, String newSubText, String viewAllText, boolean enableNew, boolean enableView) {
         lbMembership.setText(labelText);
         btnNewSubscription.setText(newSubText);
         btnViewAllMemberships.setText(viewAllText);
-        btnNewSubscription.setDisable(!activeNewSubcription);
-        btnViewAllMemberships.setDisable(!activeViewAllMembership);
+        btnNewSubscription.setDisable(!enableNew);
+        btnViewAllMemberships.setDisable(!enableView);
     }
 
     private void getValues() {
-
-        Optional<Membership> membershipOptional = membershipService.getMembershipById(this.id_Membership);
-
-        if(membershipOptional.isEmpty()) return;
-
-        Optional<Benefit> benefitOptional = benefitService.findByMembershipId(membershipOptional.get());
-
-        if(benefitOptional.isEmpty()) return;
-
-        this.benefit = benefitOptional.get();
-        this.membership = membershipOptional.get();
-
-        setValues();
+        membershipService.getMembershipById(this.id_Membership).ifPresent(mem -> {
+            this.membership = mem;
+            benefitService.findByMembershipId(mem).ifPresent(ben -> {
+                this.benefit = ben;
+                setValues();
+            });
+        });
     }
 
     private void handleSearchUser() {
-
         if (!Validations.isValidId(id_User)) {
             MessagePopup.showMessage("Campo inválido", "El campo debe ser numérico y no vacío.", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
             resetValues();
             return;
         }
 
-        try {
-            boolean isFoundUser = showUserIfFound(userSearch.searchById(id_User));
+        userSearch.searchById(id_User).ifPresentOrElse(foundUser -> {
+            this.user = foundUser;
+            subscriptionContext.setUser(user);
+            tFName.setText(user.getName());
 
-            if(!isFoundUser) {
-                MessagePopup.showMessage("Usuario No Encontrado", "El Usuario No Fue Encontrado", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
-                return;
-            };
-
-            Optional<Subscription> isFoundSubscription = getSubscription(id_User);
-
-            isFoundSubscription.ifPresent(value -> {
-                this.subscription = value;
+            getSubscription(id_User).ifPresent(sub -> {
+                this.subscription = sub;
                 subscriptionContext.setSubscription(subscription);
-
-                this.id_Membership = this.subscription.getMembership().getId();
+                this.id_Membership = sub.getMembership().getId();
                 getValues();
                 setValues();
             });
 
-
-            return;
-
-        } catch (NumberFormatException e) {
-            logger.error("Error al parsear ID: {}", id_User, e);
-        }
-
-
-        MessagePopup.showMessage("Búsqueda finalizada", "No se encontró el usuario.","Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
-        resetValues();
+        }, () -> {
+            MessagePopup.showMessage("Usuario No Encontrado", "No se encontró el usuario", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
+            resetValues();
+        });
     }
 
-    private boolean showUserIfFound(Optional<User> userOptional) {
-        if (userOptional.isPresent()) {
-            this.user = userOptional.get();
-            this.subscriptionContext.setUser(user);
-
-            tFName.setText(user.getName());
-            return true;
-        }
-        return false;
-    }
-
-    public void handleNew(){
-
-        boolean confirm = MessagePopup.showConfirm(
-                "Confirmar",
-                 "¿Estás seguro de ingresar el usuario?",
-                "Aceptar",
-                Colors.GREEN_BOUTON,
-                Colors.GREEN_TEXT,
-                true
-        );
-
+    public void handleNew() {
+        boolean confirm = MessagePopup.showConfirm("Confirmar", "¿Estás seguro de ingresar el usuario?", "Aceptar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, true);
         if (!confirm) {
             resetValues();
             return;
         }
 
-        if(user == null || membership == null || subscriptionContext == null) {
+        if (user == null || membership == null || subscriptionContext == null) {
             MessagePopup.showMessage("Error No Se Pudo Guardar", "Paso Un Error No Pudo Guardar", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
             resetValues();
             return;
         }
 
-        Subscription subscription = new Subscription(this.user, this.membership, null, null);
-
         try {
-            subscriptionService.saveSubscription(subscription);
-        }catch (Exception e) {
-            logger.error("Error al guardar el usuario", e.getMessage());
-            e.printStackTrace();
+            subscriptionService.saveSubscription(new Subscription(this.user, this.membership, null, null));
+            MessagePopup.showMessage("Subscripción Agregada", "Se guardó correctamente la subscripción", "Cerrar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, false);
+            resetValues();
+        } catch (Exception e) {
+            logger.error("Error al guardar el usuario", e);
+            MessagePopup.showMessage("Error", "No se pudo guardar la subscripción", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
         }
     }
 
     public void handleDelete() {
-        boolean confirm = MessagePopup.showConfirm(
-                "Confirmar",
-                "¿Estás seguro de eliminar la subscripción?",
-                "Aceptar",
-                Colors.RED_BOUTON,
-                Colors.RED_TEXT,
-                true
-        );
-
-        if (!confirm) {
-            return;
-        }
-
-        if (subscription == null) {
-            MessagePopup.showMessage("Se Encontró Un Error", "No se encontró la subscripción", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
+        boolean confirm = MessagePopup.showConfirm("Confirmar", "¿Estás seguro de eliminar la subscripción?", "Aceptar", Colors.RED_BOUTON, Colors.RED_TEXT, true);
+        if (!confirm || subscription == null) {
+            MessagePopup.showMessage("Error", "No se encontró la subscripción", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
             return;
         }
 
         try {
-            logger.info("subcription: {}", subscription);
             subscriptionService.deleteSubscription(subscription.getId());
+            MessagePopup.showMessage("Subscripción Eliminada", "La subscripción se eliminó con éxito", "Cerrar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, false);
+            resetValues();
         } catch (Exception e) {
-            logger.error("Error al eliminar subscripción: " + e.getMessage(), e);
-            MessagePopup.showMessage("Error", "Ocurrió un error al intentar eliminar la subscripción", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
+            logger.error("Error al eliminar subscripción: ", e);
+            MessagePopup.showMessage("Error", "Error al eliminar la subscripción", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
         }
+    }
 
-        MessagePopup.showMessage("Subscripción Eliminada", "La subscripción se elimino con éxito", "Cerrar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, false);
+    public void handleReset() {
         resetValues();
     }
 
-    public void handleReset(){
-        resetValues();
+    private String defaultIfNull(String value) {
+        return value != null ? value : "";
     }
-
 }
