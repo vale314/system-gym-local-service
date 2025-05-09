@@ -13,4 +13,8 @@ public interface PaymentService {
     Payment savePayment(Payment payment);
 
     void deletePayment(Integer id);
+
+    Optional<Payment> findLatestByUserMembershipId(Integer userMembershipId);
+
+    List<Payment> findAllByUserMembershipId(Integer userMembershipId);
 }

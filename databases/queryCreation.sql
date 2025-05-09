@@ -34,7 +34,6 @@ CREATE TABLE benefit (
         ON DELETE CASCADE
 );
 
-
 -- Table: User Membershipsusers (Tracks which membership a user has)
 CREATE TABLE user_membership (
     user_membership_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -72,11 +71,11 @@ CREATE TABLE employee (
 -- Table: Payments (Tracks user payments)
 CREATE TABLE payment (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_membership_id INT NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    payment_method ENUM('cash', 'card', 'transfer') NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES user_gym(user_id) ON DELETE CASCADE
+    payment_method ENUM('CASH', 'CARD', 'TRANSFER', 'OTHER') NOT NULL,
+    FOREIGN KEY (user_membership_id) REFERENCES user_membership(user_membership_id) ON DELETE CASCADE
 );
 
 -- Table: Products (For gym sales, such as supplements or accessories)

@@ -36,4 +36,15 @@ public class PaymentServiceImpl implements PaymentService {
     public void deletePayment(Integer id) {
         paymentRepository.deleteById(id);
     }
+
+    @Override
+    public Optional<Payment> findLatestByUserMembershipId(Integer userMembershipId) {
+        return paymentRepository.findTopByUserMembership_IdOrderByPaymentDateDesc(userMembershipId);
+    }
+
+    @Override
+    public List<Payment> findAllByUserMembershipId(Integer userMembershipId) {
+        return paymentRepository.findByUserMembership_Id(userMembershipId);
+    }
+
 }
