@@ -121,9 +121,10 @@ public class Subscription {
                 ", endDate=" + endDate +
                 ", is_active=" + isActive +
                 ", is_deleted=" + isDeleted +
-                ", is_payment_confirmed" + isPaymentConfirmed +
+                ", is_payment_confirmed=" + isPaymentConfirmed +
                 '}';
     }
+
 
     @Override
     public boolean equals(Object o) {

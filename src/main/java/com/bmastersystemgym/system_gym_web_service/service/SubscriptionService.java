@@ -13,6 +13,8 @@ public interface SubscriptionService {
 
     List<SubscriptionFullView> getAllFullSubscriptions();
 
+    Subscription verifyAndUpdateSubscriptionStatus(Subscription subscription);
+
     Optional<Subscription> findByUserId(Integer userId);
 
     Subscription saveSubscription(Subscription subscription);

@@ -121,33 +121,50 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
 
 
-
+    @Override
     public Subscription verifyAndUpdateSubscriptionStatus(Subscription subscription) {
         if (subscription == null || subscription.getDeleted()) {
-            return subscription; // No se valida si está eliminada o nula
-        }
-
-        // Solo se considera para actualizar si fue confirmada con pago
-        if (!subscription.isPaymentConfirmed()) {
-            return subscription; // No hacemos nada hasta que se pague
+            return subscription;
         }
 
         LocalDate today = LocalDate.now();
+        LocalDate endDate = subscription.getEndDate();
         boolean changed = false;
 
-        // Si la suscripción está activa pero venció → desactivarla
-        if (subscription.getActive() && subscription.getEndDate().isBefore(today)) {
-            subscription.setActive(false);
-            changed = true;
+        if (endDate == null) {
+            // No tiene fecha de vencimiento → no puede estar activa ni confirmada
+            if (subscription.getActive() || Boolean.TRUE.equals(subscription.isPaymentConfirmed())) {
+                subscription.setActive(false);
+                subscription.setPaymentConfirmed(false);
+                changed = true;
+            }
+        } else {
+            if (endDate.isBefore(today)) {
+                // 🔴 Ya venció → desactivar
+                if (subscription.getActive()) {
+                    subscription.setActive(false);
+                    changed = true;
+                }
+
+                if (Boolean.TRUE.equals(subscription.isPaymentConfirmed())) {
+                    subscription.setPaymentConfirmed(false);
+                    changed = true;
+                }
+
+            } else {
+                // 🟢 Aún vigente → asegurarse de que esté activa y confirmada
+                if (!subscription.getActive()) {
+                    subscription.setActive(true);
+                    changed = true;
+                }
+
+                if (!Boolean.TRUE.equals(subscription.isPaymentConfirmed())) {
+                    subscription.setPaymentConfirmed(true);
+                    changed = true;
+                }
+            }
         }
 
-        // Si está desactivada, pero aún no vence → activarla (caso cuando se pagó pero no se había activado)
-        if (!subscription.getActive() && !subscription.getEndDate().isBefore(today)) {
-            subscription.setActive(true);
-            changed = true;
-        }
-
-        // Solo guardamos si hubo un cambio
         return changed ? subscriptionRepository.save(subscription) : subscription;
     }
 

@@ -34,7 +34,6 @@ import java.util.ResourceBundle;
 public class PaymentsControllers implements Initializable, HasId {
 
 
-
     @FXML
     private TextField tFName;
 
@@ -69,7 +68,10 @@ public class PaymentsControllers implements Initializable, HasId {
     private Button btnNew;
 
     @FXML
-    private ChoiceBox <String> cBTypePayment;
+    private Button btnRevokeLastPayment;
+
+    @FXML
+    private ChoiceBox<String> cBTypePayment;
 
     private User user;
     private Integer id_User;
@@ -119,7 +121,7 @@ public class PaymentsControllers implements Initializable, HasId {
         Node clickedNode = (Node) event.getSource();
         String id = clickedNode.getId();
 
-        if( id.equals("imgBack")) {
+        if (id.equals("imgBack")) {
             Routes.navigateTo(id, Routes.DASHBOARD);
             return;
         }
@@ -127,11 +129,41 @@ public class PaymentsControllers implements Initializable, HasId {
         Routes.navigateTo(id);
     }
 
-    private void resetValues(){
+    private void resetValues() {
+        tFName.clear();
+        tFID.clear();
+        tFDate.clear();
+        tFMembership.clear();
+        btnRevokeLastPayment.setVisible(false);
+        tFLastPaymentDate.clear();
+        tFLastPaymentMethod.clear();
+        tFDateExpired.clear();
+        tFDaysLeft.clear();
+        tFDays.clear();
+
+        lbPayment.setText("");  // Limpia la etiqueta de estado (si la usas como mensaje)
+
+        // Reiniciar tipo de pago a valor por defecto
+        if (cBTypePayment.getItems().contains("Efectivo")) {
+            cBTypePayment.setValue("Efectivo");
+        } else {
+            cBTypePayment.setValue(null);
+        }
+
+        // Opcional: cambiar texto del botón de nuevo pago
+        btnNew.setText("Pagar Membresía");
+        btnNew.setDisable(false);
+
+        // También puedes resetear variables internas si quieres
+        this.user = null;
+        this.subscription = null;
+        this.membership = null;
+        this.benefit = null;
+        this.payment = null;
 
     }
 
-    public void handleRoutes(ActionEvent actionEvent) throws IOException{
+    public void handleRoutes(ActionEvent actionEvent) throws IOException {
 
         String id = ((Node) actionEvent.getSource()).getId();
         switch (id) {
@@ -176,25 +208,44 @@ public class PaymentsControllers implements Initializable, HasId {
             }
         }
 
+
+        boolean confirm = MessagePopup.showConfirm(
+                "Estas Seguro de Agregar/Renovar",
+                "Se Agregará o Renovará la membresía estas de acuerdo?",
+                "Aceptar",
+                Colors.GREEN_BOUTON,
+                Colors.GREEN_TEXT,
+                true
+        );
+
+        logger.info(String.valueOf(confirm));
+
+        if (!confirm) {
+            resetValues();
+            return;
+        }
+
         try {
-            // Extiende la suscripción si ya tiene fechas
-            if (subscription.getEndDate() != null) {
-                LocalDate nuevaFecha = subscription.getEndDate().plusDays(membership.getDurationDays());
-                subscription.setEndDate(nuevaFecha);
+            LocalDate nuevaFecha;
+            LocalDate hoy = LocalDate.now();
+
+            if (subscription.getEndDate() != null && subscription.getEndDate().isAfter(hoy)) {
+                // 🔁 Renovación anticipada
+                nuevaFecha = subscription.getEndDate().plusDays(membership.getDurationDays());
             } else {
-                // Si no tiene fechas, inicializa
-                LocalDate hoy = LocalDate.now();
+                // 🔄 Membresía nueva o vencida
                 subscription.setStartDate(hoy);
-                subscription.setEndDate(hoy.plusDays(membership.getDurationDays()));
+                nuevaFecha = hoy.plusDays(membership.getDurationDays());
             }
 
+            subscription.setEndDate(nuevaFecha);
             subscription.setActive(true);
             subscriptionService.saveSubscription(subscription);
 
             Payment nuevoPago = new Payment(subscription, membership.getPrice(), Timestamp.valueOf(LocalDateTime.now()), metodo);
             paymentService.savePayment(nuevoPago);
 
-            MessagePopup.showMessage("Pago Registrado", "El pago se registró correctamente.", "Cerrar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, false);
+            MessagePopup.showMessage("Pago Registrado", "El pago se registró correctamente.\nNueva vigencia hasta: " + nuevaFecha, "Cerrar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, false);
             resetValues();
 
         } catch (Exception e) {
@@ -203,12 +254,66 @@ public class PaymentsControllers implements Initializable, HasId {
         }
     }
 
+    public static LocalDate calculateEndDate(LocalDate startDate, int durationDays) {
+        return startDate.plusDays(durationDays - 1);
+    }
 
-    public void handleDelete(){}
+    public void handleRevokeLastPayment() {
+        if (payment == null || subscription == null || membership == null) {
+            MessagePopup.showMessage("Sin datos", "No hay pago válido que se pueda revocar.", "Cerrar",
+                    Colors.RED_BOUTON, Colors.RED_TEXT, false);
+            return;
+        }
 
-    public void handleUpdate(){}
+        boolean confirm = MessagePopup.showConfirm("Confirmar Revocación",
+                "¿Estás seguro de que quieres revocar el último pago?\nEsto restará " + membership.getDurationDays() + " días de la suscripción.",
+                "Sí, revocar", Colors.RED_BOUTON, Colors.RED_TEXT, true);
 
-    public void handleReset(){}
+        if (!confirm) return;
+
+        try {
+            LocalDate endDate = subscription.getEndDate();
+            int dias = membership.getDurationDays();
+
+            if (endDate == null) {
+                MessagePopup.showMessage("Error", "La suscripción no tiene una fecha válida de vencimiento.", "Cerrar",
+                        Colors.RED_BOUTON, Colors.RED_TEXT, false);
+                return;
+            }
+
+            // Restar días completos pagados (ajustado si se usó -1 en la creación)
+            LocalDate nuevaFecha = endDate.minusDays(dias + 1); // ✅ Restas días de membresía + 1 extra
+            subscription.setEndDate(nuevaFecha);
+
+            logger.info("Antes de verificar: " + subscription.toString());
+
+            // Guardar y validar estado (automáticamente ajustará activo y confirmado si es necesario)
+            subscription = subscriptionService.saveSubscription(subscription);
+
+            logger.info("Después de verificar: " + subscription.toString());
+
+            // Eliminar el pago asociado
+            paymentService.deletePayment(payment.getId());
+
+            MessagePopup.showMessage("Pago Revocado",
+                    "El último pago ha sido eliminado.\nNueva fecha de vencimiento: " + nuevaFecha,
+                    "Cerrar", Colors.GREEN_BOUTON, Colors.GREEN_TEXT, false);
+
+            resetValues();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            MessagePopup.showMessage("Error", "No se pudo revocar el pago.", "Cerrar",
+                    Colors.RED_BOUTON, Colors.RED_TEXT, false);
+            resetValues();
+        }
+    }
+
+    public void handleUpdate() {
+    }
+
+    public void handleReset() {
+    }
 
     private Optional<Subscription> getSubscription(Integer idUser) {
         return subscriptionService.findByUserId(idUser);
@@ -216,7 +321,7 @@ public class PaymentsControllers implements Initializable, HasId {
 
     private void handleSearchUser() {
 
-        if(id_User == null) {
+        if (id_User == null) {
             MessagePopup.showMessage("Usuario No Encontrado", "No pudo encontrarse el usuario.", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
             return;
         }
@@ -255,41 +360,44 @@ public class PaymentsControllers implements Initializable, HasId {
 
     private void setValues() {
 
-        if (user == null ) {
+        if (user == null) {
             MessagePopup.showMessage("Usuario No Encontrado", "No se encontro el usuario.", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
             return;
         }
 
-        if(subscription == null || membership == null || benefit == null) {
+        if (subscription == null || membership == null || benefit == null) {
             MessagePopup.showMessage("Subscripcion No Asociada", "Primero Asocie Una Subscripcion", "Cerrar", Colors.RED_BOUTON, Colors.RED_TEXT, false);
             btnNew.setDisable(true);
             return;
         }
 
-            tFName.setText(defaultIfNull(user.getName()));
-            tFMembership.setText(defaultIfNull(membership.getName()));
-            tFDays.setText(defaultIfNull(String.valueOf(membership.getDurationDays())));
-            tFLastPaymentDate.setText("No Existe Pago");
-            tFLastPaymentMethod.setText("No Existe Pago");
-            tFDateExpired.setText("No Existe Pago");
-            tFDaysLeft.setText("No Existe Pago");
+        tFName.setText(defaultIfNull(user.getName()));
+        tFMembership.setText(defaultIfNull(membership.getName()));
+        tFDays.setText(defaultIfNull(String.valueOf(membership.getDurationDays())));
+        tFLastPaymentDate.setText("No Existe Pago");
+        tFLastPaymentMethod.setText("No Existe Pago");
+        tFDateExpired.setText("No Existe Pago");
+        tFDaysLeft.setText("No Existe Pago");
 
-            if (payment != null) {
-                tFLastPaymentDate.setText(String.valueOf(payment.getPaymentDate()));
-                tFLastPaymentMethod.setText(String.valueOf(payment.getPaymentMethod()));
-                tFDateExpired.setText(String.valueOf(subscription.getEndDate()));
-                tFDaysLeft.setText(String.valueOf(subscription != null && subscription.getEndDate() != null
-                        ? getRemainingDays(subscription.getEndDate())
-                        : 0));
-            }
-
+        if (payment != null) {
+            tFLastPaymentDate.setText(String.valueOf(payment.getPaymentDate()));
+            tFLastPaymentMethod.setText(String.valueOf(payment.getPaymentMethod()));
+            tFDateExpired.setText(String.valueOf(subscription.getEndDate()));
+            tFDaysLeft.setText(String.valueOf(subscription != null && subscription.getEndDate() != null
+                    ? getRemainingDays(subscription.getEndDate())
+                    : 0));
+        }
+        logger.info(subscription.toString());
         // Estado de la suscripción
-       if (subscription.getStartDate() == null || subscription.getEndDate() == null) {
+        if (subscription.getStartDate() == null || subscription.getEndDate() == null) {
             setMembershipState("Membresía ASOCIADA, NO PAGADA", "PAGAR MEMBRESRIA", true);
-        } else if (Boolean.TRUE.equals(subscription.getActive())) {
-            setMembershipState("Membresía ACTIVA", "MEMBRESIA ACTIVA", false);
+        } else if (subscription.getActive()) {
+            setMembershipState("Membresía ACTIVA", "MEMBRESIA ACTIVA", true);
+            btnNew.setText("Renovar Membresía");
+            btnRevokeLastPayment.setVisible(payment != null);
         } else {
-            setMembershipState("Membresía VENCIDA", "PAGAR MEMBRESIA",  true);
+            setMembershipState("Membresía VENCIDA", "PAGAR MEMBRESIA", true);
+            btnNew.setText("Renovar Membresía");
         }
     }
 
